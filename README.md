@@ -2,6 +2,8 @@
 
 **English** · [中文](#中文)
 
+By [@yushengzhou](https://github.com/yushengzhou)
+
 <p align="center">
   <a href="media/thermal-ink-atlas.mp4"><img src="media/loop.webp" width="640" alt="An ink drawing of a city block draws itself line by line, fills with colour, then turns into a heat map from 3 pm into the night"></a>
 </p>

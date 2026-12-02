@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MATERIALS, MODEL, GLASS } from '../engine/materials.js';
 import { GLOSSARY, termsFor } from '../engine/glossary.js';
-import { BLOCKS, modulesFor, hrefProblems } from './build.mjs';
+import { BLOCKS, modulesFor, hrefProblems, stripAuthorLinks, authorScript } from './build.mjs';
 import { REFS } from './references-data.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -184,6 +184,7 @@ export function referencesHtml(md = read('docs/sources.md')) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="yushengzhou">
 <title>Thermal-Ink Atlas · References</title>
 <style>
   body { margin: 0; min-height: 100vh; background: #f3ecdd; color: #2b2621;
@@ -237,6 +238,7 @@ export function referencesHtml(md = read('docs/sources.md')) {
 ${body}
   <footer>MIT licence · thermal-ink-atlas contributors · ${Object.keys(known).length} source keys</footer>
 </main>
+${authorScript()}
 </body>
 </html>
 `;
@@ -251,6 +253,7 @@ ${body}
  * relative paths that stay inside the repository).
  */
 export function externalRefs(html) {
+  html = stripAuthorLinks(html);
   const hits = html.match(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}\/|\bsrc\s*=|@import|url\(/gi) ?? [];
   return [...new Set([...hits, ...hrefProblems(html, 'references.html')])];
 }

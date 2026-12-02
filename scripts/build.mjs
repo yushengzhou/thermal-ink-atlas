@@ -93,8 +93,30 @@ export function hrefProblems(html, page) {
  * Allowed links open offline and fetch nothing on load.
  */
 export function externalRefs(html, page) {
+  html = stripAuthorLinks(html);
   const hits = html.match(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}\/|\bsrc\s*=\s*["'](?!#|data:)|@import|url\((?!\s*["']?(?:data:|#))/gi) ?? [];
   return [...new Set([...hits, ...hrefProblems(html, page)])];
+}
+
+/**
+ * The only outbound links a page may carry: the author badge's (assets/author.js),
+ * written there as these exact single-quoted string literals. They are plain
+ * links (nothing is fetched on load); every other URL with a host still fails.
+ */
+export const AUTHOR_LINKS = ['https://github.com/yushengzhou/thermal-ink-atlas', 'https://github.com/yushengzhou'];
+/** html with the exact author-link literals blanked out, before the external-reference scan. */
+export function stripAuthorLinks(html) {
+  for (const u of AUTHOR_LINKS) html = html.split(`'${u}'`).join("''");
+  return html;
+}
+
+/**
+ * The author badge for an offline page: assets/author.js inlined, its avatar
+ * (assets/avatar-48.jpg) as a data: URI, since offline pages load no files.
+ */
+export function authorScript() {
+  const avatar = `data:image/jpeg;base64,${readFileSync(`${root}assets/avatar-48.jpg`).toString('base64')}`;
+  return `<script data-avatar="${avatar}">\n${read('assets/author.js').replace(/<\/script/gi, '<\\/script')}</script>`;
 }
 
 // Each ES module becomes a function scope; imports become destructuring.
@@ -213,7 +235,8 @@ function build(city) {
     .replace(/__TITLE__/g, meta)
     .replace('__SUBTITLE__', sub)
     .replace('__PLAIN__', plain)
-    .replace('__BUNDLE__', () => bundle.replace(/<\/script/gi, '<\\/script'));
+    .replace('__BUNDLE__', () => bundle.replace(/<\/script/gi, '<\\/script'))
+    .replace('__AUTHOR__', () => authorScript());
 
   const external = externalRefs(html, `cities/${city}/index.html`);
   if (external.length) throw new Error(`${city}: external reference(s): ${external.join(', ')}`);
@@ -255,7 +278,7 @@ export function ownSources(city, keys = pageParts(city).keys) {
  * went from 282,913-286,762 B to 291,550-295,319 B. All twelve blocks are
  * built and the largest page is 392 KB of the 500 KB limit.
  */
-export const CORE_BUDGET = 310000; // 300,000 since the #29 pass; 310,000 since the outside evaluation of #33 (shared UI fixes: note placement, card tap, plain title box, ~4 KB)
+export const CORE_BUDGET = 320000; // 320,000 since #39 (the author badge, assets/author.js inlined with its 48 px avatar, ~7 KB on every page); 300,000 since the #29 pass; 310,000 since the outside evaluation of #33 (shared UI fixes: note placement, card tap, plain title box, ~4 KB)
 
 export function coreBytes(city) {
   const size = Buffer.byteLength(read(`cities/${city}/index.html`));

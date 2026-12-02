@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { modulesFor, BLOCKS, STUBS, externalRefs } from '../../scripts/build.mjs';
+import { modulesFor, BLOCKS, STUBS, externalRefs, stripAuthorLinks, AUTHOR_LINKS } from '../../scripts/build.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const CITIES = ['asphalt-park', 'busstop', 'campus', 'estate', 'glass-cbd', 'hutong', 'parking', 'sponge-retrofit', 'village', 'waterfront', 'desert', 'nightmarket'];
@@ -24,7 +24,8 @@ for (const c of CITIES) {
     console.log(`${c} built size: ${(size / 1024).toFixed(1)} KB`);
     assert.ok(size < 500 * 1024);
     const html = readFileSync(file(c), 'utf8');
-    assert.ok(!/https?:\/\//i.test(html), 'contains a URL');
+    // the author badge's two exact links are the only URLs allowed (see the author-link test below)
+    assert.ok(!/https?:\/\//i.test(stripAuthorLinks(html)), 'contains a URL');
     assert.ok(!/<(script|link|img|iframe)[^>]+(src|href)=/i.test(html), 'references a resource');
     // the same allow-list as the build: fragments and relative links that stay inside this repository
     assert.deepEqual(externalRefs(html, `cities/${c}/index.html`), [], 'external reference');
@@ -90,7 +91,7 @@ test('external-reference rule: allow-listed relative links pass; schemes, hosts,
 // grow past this budget; a block's own code belongs in its own modules.
 // A page's own SOURCES keys (carried by no other page: the sources only its
 // block cites) count as the page's own bytes, not core (build.mjs ownSources).
-// CORE_BUDGET (scripts/build.mjs): 290,000 B when set (largest core then 283,013 B, waterfront); 300,000 B since the #29 pass; 310,000 B since the outside evaluation of #33 (largest core then about 303,600 B, desert)
+// CORE_BUDGET (scripts/build.mjs): 290,000 B when set (largest core then 283,013 B, waterfront); 300,000 B since the #29 pass; 310,000 B since the outside evaluation of #33 (largest core then about 303,600 B, desert); 320,000 B since #39 (author badge, ~7 KB per page; largest core then 316,896 B)
 const { CORE_BUDGET } = await import('../../scripts/build.mjs');
 
 test(`the shared core stays under its budget (${CORE_BUDGET} bytes on every page)`, async () => {
@@ -158,4 +159,29 @@ test('the promo film stays out of the pages and out of npm test (#34)', () => {
   assert.ok(!/(^|[^@\w])media\//.test(readFileSync(`${root}index.html`, 'utf8')), 'the gallery refers to media/');
   const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8'));
   for (const k of ['test', 'test:unit', 'test:e2e', 'build']) assert.ok(!/film/.test(pkg.scripts[k]), `npm run ${k} runs the film`);
+});
+
+test('author links: only the exact author-badge literals are allowed, nothing like them', () => {
+  const page = 'cities/hutong/index.html';
+  for (const u of AUTHOR_LINKS) assert.deepEqual(externalRefs(`<script>const u = '${u}';</script>`, page), [], u);
+  for (const bad of [
+    "'https://github.com/yushengzhou/other'",
+    "'https://github.com/yushengzhoux'",
+    '"https://github.com/yushengzhou"',
+    '<a href="https://github.com/yushengzhou">x</a>',
+    "'https://github.com/yushengzhou/thermal-ink-atlas/raw/main/x.js'",
+  ]) assert.ok(externalRefs(bad, page).length > 0, bad);
+});
+
+test('every page has the author meta tag and the author badge', () => {
+  for (const c of CITIES) {
+    const html = readFileSync(file(c), 'utf8');
+    assert.match(html, /<meta name="author" content="yushengzhou">/, c);
+    assert.match(html, /<script data-avatar="data:image\/jpeg;base64,[A-Za-z0-9+/=]+">/, `${c}: inlined badge with a data: avatar`);
+  }
+  for (const p of ['index.html', 'references.html']) {
+    const html = readFileSync(`${root}${p}`, 'utf8');
+    assert.match(html, /<meta name="author" content="yushengzhou">/, p);
+    assert.match(html, /data-avatar="(assets\/avatar-48\.jpg|data:image\/jpeg;base64,[A-Za-z0-9+/=]+)"/, `${p}: author badge`);
+  }
 });
