@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { stripAuthorLinks } from '../../scripts/build.mjs';
 import { referencesHtml, groups, sourceList, blockKeys, cities, everyBlockKeys, externalRefs } from '../../scripts/references.mjs';
 import { MATERIALS, MODEL, GLASS, SOURCES } from '../../engine/materials.js';
 import { GLOSSARY } from '../../engine/glossary.js';
@@ -52,7 +53,7 @@ test('groups: model and methods first, then one group per block in order', () =>
 
 test('page is offline: no URLs, no src, only relative links', () => {
   assert.deepEqual(externalRefs(html), []);
-  assert.ok(!/https?:\/\//i.test(html), 'contains a URL');
+  assert.ok(!/https?:\/\//i.test(stripAuthorLinks(html)), 'contains a URL (other than the author badge links)');
   for (const m of html.matchAll(/href="([^"]+)"/g)) assert.ok(!/^[a-z][a-z0-9+.-]*:|^\/\//i.test(m[1]), m[1]);
 });
 
