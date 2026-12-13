@@ -1,6 +1,9 @@
 // Build: inline engine modules + a city scene into one offline HTML file.
-// Usage: node scripts/build.mjs [city-id]   (default: every city in cities/)
+// Usage: node scripts/build.mjs [city-id] [--readable]   (default: every city in cities/)
 // Fails if the output is over 500 KB or references anything external.
+// The pages are compacted (scripts/minify.mjs: no comments, indentation or blank
+// lines in the inlined code, compact inline CSS; issue #42). --readable writes
+// them uncompacted, as the engine sources read, for debugging (do not commit).
 // Each page carries the core engine plus only its own block's modules; the
 // other blocks' modules are replaced by stubs whose predicates say "not this
 // block" (STUBS), so app.js and world.js never enter their code paths.
@@ -9,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { posix } from 'node:path';
 import { SOURCES, MATERIALS, GLASS } from '../engine/materials.js';
 import { GLOSSARY } from '../engine/glossary.js';
+import { minifyJs, minifyCss } from './minify.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const MODULES = ['core', 'sun', 'materials', 'reflect', 'thermal', 'wind', 'world', 'pen', 'kit', 'life', 'render', 'glossary', 'retrofit', 'retroui', 'cbd', 'cbdui', 'waterfront', 'wfui', 'htkit', 'hutong', 'hutui', 'pkkit', 'parking', 'pkui', 'eskit', 'estate', 'esui', 'cpkit', 'campus', 'cpui', 'bskit', 'busstop', 'bsui', 'vgkit', 'village', 'vgui', 'dskit', 'desert', 'dsui', 'nmkit', 'market', 'nmui', 'app'];
@@ -113,10 +117,30 @@ export function stripAuthorLinks(html) {
 /**
  * The author badge for an offline page: assets/author.js inlined, its avatar
  * (assets/avatar-48.jpg) as a data: URI, since offline pages load no files.
+ * compact: comments and indentation stripped (the block pages; references.html keeps it as is).
  */
-export function authorScript() {
+export function authorScript({ compact = false } = {}) {
   const avatar = `data:image/jpeg;base64,${readFileSync(`${root}assets/avatar-48.jpg`).toString('base64')}`;
-  return `<script data-avatar="${avatar}">\n${read('assets/author.js').replace(/<\/script/gi, '<\\/script')}</script>`;
+  const js = read('assets/author.js');
+  return `<script data-avatar="${avatar}">\n${(compact ? minifyJs(js) : js).replace(/<\/script/gi, '<\\/script')}</script>`;
+}
+
+/**
+ * The bundle as a page carries it: minifyJs (scripts/minify.mjs) except the
+ * SOURCES block of materials.js, which stays as it is (one key per line, two
+ * spaces in: ownSources counts those lines, and the tests read them).
+ */
+export function compactBundle(bundle) {
+  const a = bundle.indexOf('\nconst SOURCES = {\n');
+  if (a < 0) return minifyJs(bundle);
+  const b = bundle.indexOf('\n};\n', a);
+  if (b < 0) throw new Error('bundle: SOURCES block not closed');
+  return minifyJs(bundle.slice(0, a + 1)) + bundle.slice(a + 1, b + 4) + minifyJs(bundle.slice(b + 4));
+}
+
+/** The shell with its inline CSS compacted (minifyCss); the markup is left as it is. */
+export function compactShell(shell) {
+  return shell.replace(/<style>\n([\s\S]*?)<\/style>/, (_, css) => `<style>${minifyCss(css)}</style>`);
 }
 
 // Each ES module becomes a function scope; imports become destructuring.
@@ -199,8 +223,14 @@ export function trimGlossary(src, city, text) {
   return out;
 }
 
-/** The page's parts: {html, bundle, own (bytes of its own block modules), scene (bytes), core (the rest)}. */
-export function pageParts(city) {
+/**
+ * The page's parts: {bundle, keys, ownBytes (its own block modules), sceneBytes,
+ * matBytes (its own material group)}, the bytes as the page carries them
+ * (compacted unless readable). Byte counts come from each part compacted on its
+ * own; compaction works line by line, so they add up to what the bundle holds.
+ */
+export function pageParts(city, { readable = false } = {}) {
+  const fit = readable ? (t) => t : minifyJs;
   const scene = read(`cities/${city}/scene.js`);
   const mods = modulesFor(scene);
   const own = new Set(BLOCKS.flatMap((b) => b.modules));
@@ -219,25 +249,33 @@ export function pageParts(city) {
     "__m['app'].boot(__m['scene'].SCENE);",
     '})();',
   ].join('\n');
+  const out = readable ? bundle : compactBundle(bundle);
   // the page's own material group (kept only on this page), as it stands in the bundle
   const own8 = pageMaterialGroups(read('engine/materials.js')).filter((g) => g.city === city).map((g) => dropNotes(g.text));
-  return { scene, keys, bundle, ownBytes: parts.filter((p) => p.own).reduce((a, p) => a + Buffer.byteLength(p.text), 0), sceneBytes: Buffer.byteLength(wrap('scene', scene)), matBytes: own8.reduce((a, t) => a + Buffer.byteLength(t), 0) };
+  return { scene, keys, bundle: out, ownBytes: parts.filter((p) => p.own).reduce((a, p) => a + Buffer.byteLength(fit(p.text)), 0), sceneBytes: Buffer.byteLength(fit(wrap('scene', scene))), matBytes: own8.reduce((a, t) => a + Buffer.byteLength(fit(t)), 0) };
 }
 
-function build(city) {
-  const { scene, keys: srcKeys, bundle, ownBytes, sceneBytes, matBytes } = pageParts(city);
+/** The built page as a string, with its parts (pageParts); nothing is written. */
+export function pageHtml(city, { readable = false } = {}) {
+  const parts = pageParts(city, { readable });
+  const { scene, bundle } = parts;
 
   const meta = /title: '([^']+)'/.exec(scene)[1];
   const sub = /note: '([^']+)'/.exec(scene)[1];
   // the plain one-line day for the title box; the full site note (latitude, wind, vapour, fixed air) folds under For experts
   const plain = /plain: '([^']+)'/.exec(scene)[1];
-  const html = read('engine/shell.html')
+  const shell = read('engine/shell.html');
+  const html = (readable ? shell : compactShell(shell))
     .replace(/__TITLE__/g, meta)
     .replace('__SUBTITLE__', sub)
     .replace('__PLAIN__', plain)
     .replace('__BUNDLE__', () => bundle.replace(/<\/script/gi, '<\\/script'))
-    .replace('__AUTHOR__', () => authorScript());
+    .replace('__AUTHOR__', () => authorScript({ compact: !readable }));
+  return { ...parts, html };
+}
 
+function build(city, { readable = false } = {}) {
+  const { html, keys: srcKeys, ownBytes, sceneBytes, matBytes } = pageHtml(city, { readable });
   const external = externalRefs(html, `cities/${city}/index.html`);
   if (external.length) throw new Error(`${city}: external reference(s): ${external.join(', ')}`);
   const size = Buffer.byteLength(html);
@@ -278,7 +316,7 @@ export function ownSources(city, keys = pageParts(city).keys) {
  * went from 282,913-286,762 B to 291,550-295,319 B. All twelve blocks are
  * built and the largest page is 392 KB of the 500 KB limit.
  */
-export const CORE_BUDGET = 320000; // 320,000 since #39 (the author badge, assets/author.js inlined with its 48 px avatar, ~7 KB on every page); 300,000 since the #29 pass; 310,000 since the outside evaluation of #33 (shared UI fixes: note placement, card tap, plain title box, ~4 KB)
+export const CORE_BUDGET = 320000; // measured on the compacted pages since #42 (about 235-239 KB then, down from 313-317 KB readable); 320,000 since #39 (the author badge, assets/author.js inlined with its 48 px avatar, ~7 KB on every page); 300,000 since the #29 pass; 310,000 since the outside evaluation of #33 (shared UI fixes: note placement, card tap, plain title box, ~4 KB)
 
 export function coreBytes(city) {
   const size = Buffer.byteLength(read(`cities/${city}/index.html`));
@@ -288,6 +326,10 @@ export function coreBytes(city) {
 
 // run as a script (tests import modulesFor without building)
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const cities = process.argv[2] ? [process.argv[2]] : allCities();
-  for (const c of cities) build(c);
+  const args = process.argv.slice(2);
+  const readable = args.includes('--readable');
+  const named = args.filter((a) => !a.startsWith('--'));
+  const cities = named.length ? named : allCities();
+  for (const c of cities) build(c, { readable });
+  if (readable) console.log('readable build (uncompacted): for debugging only; run `npm run build` before committing');
 }
