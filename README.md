@@ -185,7 +185,8 @@ Key sources per block:
 
 ```sh
 npm ci
-npm run build   # rebuilds the single-file pages, docs/sources.md and references.html
+npm run build   # rebuilds docs/sources.md, references.html and the single-file pages
+npm run build -- --readable   # the same pages uncompacted, for debugging (do not commit)
 npm test        # unit tests and Playwright checks (what CI runs)
 npm run film    # re-renders media/ (about a minute; not part of npm test or CI)
 npm run film -- --check   # renders a few film frames twice and compares their hashes
@@ -202,6 +203,12 @@ The film and the review screenshots are generated locally and not kept in git: `
 The poster, the loop and the block stills in `media/` stay tracked because this README shows them.
 `npm run check:links` checks every relative link and image in the README, CHANGELOG, `docs/*.md`,
 `index.html` and `references.html`, and that the release URLs answer.
+
+The built pages are compacted: [`scripts/minify.mjs`](scripts/minify.mjs) strips comments, indentation and blank
+lines from the inlined code and compacts the inline CSS, leaving every string, template and regex literal and every
+line break between statements as it was, and renames nothing (no minifier package; the build uses esbuild, a pinned
+devDependency, only as a parser to check that the compacted code is the same program, and stops if it is not). The engine sources keep their
+comments. `npm run build -- --readable` writes the pages uncompacted, exactly as the sources read, for debugging.
 
 ## Licence
 
@@ -364,7 +371,8 @@ MIT, see [`LICENSE`](LICENSE).
 
 ```sh
 npm ci
-npm run build   # 重新生成单文件页面、docs/sources.md 和 references.html
+npm run build   # 重新生成 docs/sources.md、references.html 和单文件页面
+npm run build -- --readable   # 生成未压缩的同一批页面，便于调试（不要提交）
 npm test        # 单元测试和 Playwright 检查（CI 运行的就是这些）
 npm run film    # 重新渲染 media/（约一分钟；不属于 npm test，也不在 CI 中运行）
 npm run film -- --check   # 把几帧画面渲染两次并比较哈希值
@@ -379,6 +387,10 @@ npm run film -- --check   # 把几帧画面渲染两次并比较哈希值
 （两个路径都在 `.gitignore` 中）。`media/` 里的封面、循环动图和各街区截图仍然保留在仓库里，因为本 README 要显示它们。
 `npm run check:links` 检查 README、CHANGELOG、`docs/*.md`、`index.html` 和 `references.html` 里的每个相对链接和图片，
 并确认发布版链接可以访问。
+
+构建出的页面是压缩过的：[`scripts/minify.mjs`](scripts/minify.mjs) 去掉内联代码里的注释、缩进和空行，并压缩内联 CSS；
+所有字符串、模板和正则字面量以及语句之间的换行都原样保留，也不改任何标识符名（不用压缩工具；构建时只把固定版本的开发依赖 esbuild 当作解析器，确认压缩后的代码仍是同一个程序，否则构建失败）。引擎源码保留注释。
+`npm run build -- --readable` 输出未压缩、与源码一致的页面，便于调试。
 
 ## 许可
 
