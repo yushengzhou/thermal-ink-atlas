@@ -1,4 +1,4 @@
-// Review screenshots (docs/media) and gallery thumbnails (thumbs/).
+// Review screenshots (docs/media, git-ignored: regenerate locally) and gallery thumbnails (thumbs/).
 // Usage: npm run screens [-- city-id]   (default: every city)
 import { chromium } from 'playwright';
 import { fileURLToPath, pathToFileURL } from 'node:url';
