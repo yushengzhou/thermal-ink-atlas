@@ -10,6 +10,15 @@ const only = process.argv[2];
 mkdirSync(`${root}docs/media`, { recursive: true });
 mkdirSync(`${root}thumbs`, { recursive: true });
 
+// Click an element that may sit inside folded panels (<details>, closed by
+// default since the outside evaluation of #29): unfold its ancestors first.
+async function reveal(page, sel) {
+  await page.locator(sel).first().evaluate((el) => {
+    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+  });
+  await page.locator(sel).first().click();
+}
+
 const AP = 'asphalt-park';
 const SR = 'sponge-retrofit';
 const GC = 'glass-cbd';
@@ -38,7 +47,7 @@ const shots = [
       // open the cool-roof heat card, then the albedo footnote on it
       const [x, y] = await page.evaluate(() => window.atlas.project(325, 127.5, 18));
       await page.mouse.click(x, y);
-      await page.locator('#card .gl[data-gl="albedo"]').click();
+      await reveal(page, '#card .gl[data-gl="albedo"]');
     },
   ],
   [AP, 'thumbs/asphalt-park.jpg', 'hour=15&f=400&notes=0&ui=0&cam=3,215,300', { width: 640, height: 400 }],
@@ -53,7 +62,7 @@ const shots = [
     'hour=12&f=640',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#retro [data-measure="tradeoff"]');
+      await reveal(page, '#retro [data-measure="tradeoff"]');
     },
   ],
   [SR, 'thumbs/sponge-retrofit.jpg', 'hour=15&f=400&notes=0&ui=0&cam=3,260,215', { width: 640, height: 400 }],
@@ -69,7 +78,7 @@ const shots = [
     'hour=15&f=640',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#glass [data-card="spot"]');
+      await reveal(page, '#glass [data-card="spot"]');
     },
   ],
   [GC, 'thumbs/glass-cbd.jpg', 'hour=15&f=400&notes=0&ui=0&cam=2.5,215,205', { width: 640, height: 400 }],
@@ -84,7 +93,7 @@ const shots = [
     'hour=15&f=640',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#wind [data-card="shelter"]');
+      await reveal(page, '#wind [data-card="shelter"]');
     },
   ],
   [WF, 'thumbs/waterfront.jpg', 'hour=15&f=400&notes=0&ui=0&cam=2.5,170,150', { width: 640, height: 400 }],
@@ -100,7 +109,7 @@ const shots = [
     'hour=15&f=640&cam=5,125,245&notes=0',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#hutong [data-card="tianpeng"]');
+      await reveal(page, '#hutong [data-card="tianpeng"]');
     },
   ],
   [HT, 'thumbs/hutong.jpg', 'hour=15&f=400&notes=0&ui=0&cam=3.5,125,245', { width: 640, height: 400 }],
@@ -116,7 +125,7 @@ const shots = [
     'thermal&hour=23&f=640&flux=1&notes=0',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#parking [data-card="storage"]');
+      await reveal(page, '#parking [data-card="storage"]');
     },
   ],
   [PK, 'thumbs/parking.jpg', 'hour=15&f=400&notes=0&ui=0&cam=3,110,140', { width: 640, height: 400 }],
@@ -132,7 +141,7 @@ const shots = [
     'hour=12&f=640&notes=0',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#estate [data-card="rule"]');
+      await reveal(page, '#estate [data-card="rule"]');
     },
   ],
   [ES, 'thumbs/estate.jpg', 'hour=15&f=400&notes=0&ui=0&cam=2.5,215,215', { width: 640, height: 400 }],
@@ -148,7 +157,7 @@ const shots = [
     'thermal&hour=14.25&f=640&irrigate=1&notes=0',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#campus [data-card="water"]');
+      await reveal(page, '#campus [data-card="water"]');
     },
   ],
   [CPS, 'thumbs/campus.jpg', 'hour=15&f=400&notes=0&ui=0&cam=2.5,250,170', { width: 640, height: 400 }],
@@ -164,7 +173,7 @@ const shots = [
     'hour=17&f=640&spots=1&notes=0&cam=5.5,262,190',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#busstop [data-card="screen"]');
+      await reveal(page, '#busstop [data-card="screen"]');
     },
   ],
   [BSS, 'thumbs/busstop.jpg', 'hour=15&f=1650&notes=0&ui=0&cam=3,250,200', { width: 640, height: 400 }],
@@ -180,7 +189,7 @@ const shots = [
     'hour=15&f=640&notes=0&cam=4,150,200',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#village [data-card="lanes"]');
+      await reveal(page, '#village [data-card="lanes"]');
     },
   ],
   [UV, 'thumbs/village.jpg', 'hour=15&f=640&notes=0&ui=0&cam=2.5,200,260', { width: 640, height: 400 }],
@@ -197,7 +206,7 @@ const shots = [
     'hour=15&f=640&notes=0&cam=5,280,60',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#desert [data-card="sails"]');
+      await reveal(page, '#desert [data-card="sails"]');
     },
   ],
   [DC, 'thumbs/desert.jpg', 'hour=15&f=640&notes=0&ui=0&cam=2.2,215,110', { width: 640, height: 400 }],
@@ -214,7 +223,7 @@ const shots = [
     'f=640&notes=0&cam=6,245,190',
     { width: 1280, height: 800 },
     async (page) => {
-      await page.click('#market [data-card="grill"]');
+      await reveal(page, '#market [data-card="grill"]');
     },
   ],
   [NMK, 'thumbs/nightmarket.jpg', 'f=640&notes=0&ui=0&cam=4.5,215,180', { width: 640, height: 400 }],
