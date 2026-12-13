@@ -13,6 +13,7 @@ import { posix } from 'node:path';
 import { SOURCES, MATERIALS, GLASS } from '../engine/materials.js';
 import { GLOSSARY } from '../engine/glossary.js';
 import { minifyJs, minifyCss } from './minify.mjs';
+import { transformSync } from 'esbuild';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const MODULES = ['core', 'sun', 'materials', 'reflect', 'thermal', 'wind', 'world', 'pen', 'kit', 'life', 'render', 'glossary', 'retrofit', 'retroui', 'cbd', 'cbdui', 'waterfront', 'wfui', 'htkit', 'hutong', 'hutui', 'pkkit', 'parking', 'pkui', 'eskit', 'estate', 'esui', 'cpkit', 'campus', 'cpui', 'bskit', 'busstop', 'bsui', 'vgkit', 'village', 'vgui', 'dskit', 'desert', 'dsui', 'nmkit', 'market', 'nmui', 'app'];
@@ -122,7 +123,7 @@ export function stripAuthorLinks(html) {
 export function authorScript({ compact = false } = {}) {
   const avatar = `data:image/jpeg;base64,${readFileSync(`${root}assets/avatar-48.jpg`).toString('base64')}`;
   const js = read('assets/author.js');
-  return `<script data-avatar="${avatar}">\n${(compact ? minifyJs(js) : js).replace(/<\/script/gi, '<\\/script')}</script>`;
+  return `<script data-avatar="${avatar}">\n${(compact ? checked(js, minifyJs(js), 'assets/author.js') : js).replace(/<\/script/gi, '<\\/script')}</script>`;
 }
 
 /**
@@ -131,11 +132,26 @@ export function authorScript({ compact = false } = {}) {
  * spaces in: ownSources counts those lines, and the tests read them).
  */
 export function compactBundle(bundle) {
+  if (compacted.has(bundle)) return compacted.get(bundle);
   const a = bundle.indexOf('\nconst SOURCES = {\n');
-  if (a < 0) return minifyJs(bundle);
   const b = bundle.indexOf('\n};\n', a);
-  if (b < 0) throw new Error('bundle: SOURCES block not closed');
-  return minifyJs(bundle.slice(0, a + 1)) + bundle.slice(a + 1, b + 4) + minifyJs(bundle.slice(b + 4));
+  if (a >= 0 && b < 0) throw new Error('bundle: SOURCES block not closed');
+  const out = a < 0 ? minifyJs(bundle) : minifyJs(bundle.slice(0, a + 1)) + bundle.slice(a + 1, b + 4) + minifyJs(bundle.slice(b + 4));
+  compacted.set(bundle, checked(bundle, out, 'bundle'));
+  return out;
+}
+const compacted = new Map();
+
+/**
+ * The guard on compaction: esbuild (a pinned devDependency, used here only as
+ * an independent JS parser, never to write the pages) must read the compacted
+ * code as the same token stream as the source. If the compactor ever misreads
+ * a literal (say a regex taken for a division), the build stops here.
+ */
+export function checked(src, out, what) {
+  const tokens = (js) => transformSync(js, { minifyWhitespace: true, legalComments: 'none' }).code;
+  if (tokens(src) !== tokens(out)) throw new Error(`${what}: compaction changed the program (scripts/minify.mjs misread a literal)`);
+  return out;
 }
 
 /** The shell with its inline CSS compacted (minifyCss); the markup is left as it is. */

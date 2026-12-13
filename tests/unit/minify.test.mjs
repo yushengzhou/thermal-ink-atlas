@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
 import { minifyJs, minifyCss } from '../../scripts/minify.mjs';
-import { pageHtml, pageParts, pageMaterialGroups, dropNotes, compactBundle, authorScript } from '../../scripts/build.mjs';
+import { pageHtml, pageParts, pageMaterialGroups, dropNotes, compactBundle, authorScript, checked } from '../../scripts/build.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const CITIES = readdirSync(`${root}cities`).filter((c) => !c.startsWith('.')).sort();
@@ -50,6 +50,23 @@ test('minifyJs keeps literals and line breaks, drops comments and indentation', 
   assert.equal(minifyJs(out), out, 'idempotent');
   assert.throws(() => minifyJs("const s = 'open"), /unterminated/);
   assert.throws(() => minifyJs('/* open'), /unterminated/);
+});
+
+test('a regex right after the ) of an if / for / while / with head, or after a block, is a regex (review of #42)', () => {
+  const src = 'if (ok) /[//]/.test(s) && f();\nfor (;;) /x/.test(t) || g();\nwhile (x) /a\\/b/g.exec(t);\nwith (o) /y/.test(u);\nconst q = (a) / 2 / (b);\nif (k) {\n}\n/re/.test(z);\n';
+  assert.equal(minifyJs(src), src);
+  assert.equal(tokens(minifyJs(src)), tokens(src));
+});
+
+test('the build stops if compaction changed the program', () => {
+  assert.throws(() => checked('if (ok) /[//]/.test(s) && f();', 'if (ok) /[\n', 'case'), /changed the program|Expected|Unterminated/);
+  assert.throws(() => checked('a = b; c();', 'a = b;', 'case'), /changed the program/);
+  assert.equal(checked('a  =  b; // c', 'a = b;', 'case'), 'a = b;');
+});
+
+test('minifyCss: an empty custom property keeps its space; an unterminated string throws', () => {
+  assert.equal(minifyCss(':root { --v: ; --w: 1px; }'), ':root{--v: ;--w:1px}');
+  assert.throws(() => minifyCss('a { content: "x }'), /unterminated string/);
 });
 
 test('minifyCss: no comments or layout whitespace; a space before ":" (descendant selector) and inside strings stays', () => {

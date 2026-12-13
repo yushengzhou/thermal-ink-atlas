@@ -9,6 +9,8 @@
 const ID = /[\w$\u0080-￿]/;
 // after these keywords a "/" starts a regex literal, not a division
 const KEYWORD_BEFORE_EXPR = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
+// a ")" closing the head of one of these starts a statement, where "/" is a regex: if (ok) /x/.test(s)
+const CONTROL_HEAD = new Set(['if', 'for', 'while', 'with']);
 
 /**
  * JS with comments, leading/trailing whitespace and blank lines removed.
@@ -29,6 +31,8 @@ export function minifyJs(src, { onComment } = {}) {
   let pending = false; // whitespace seen between two tokens on one line: one space
   // template nesting: each entry counts the open braces of one ${...} expression
   const tpl = [];
+  // open parentheses: true if the "(" opens an if/for/while/with head
+  const parens = [];
 
   const newline = () => {
     if (!lineStart) out.push('\n');
@@ -156,7 +160,12 @@ export function minifyJs(src, { onComment } = {}) {
       // numbers with exponents (1e-3) are read as id-chars then '-': fine, the tokens are copied as they are
       emit(c);
       i++;
-      last = c === ')' || c === ']' || c === '}' ? 'close' : 'punct';
+      if (c === '(') parens.push(last === 'id' && CONTROL_HEAD.has(lastWord));
+      // after ")" or "]" a "/" divides, except after the ")" of a control head; after "}" (end of a
+      // block, the usual case in this code) a "/" starts a regex. The build checks the result
+      // token for token (scripts/build.mjs), so a wrong guess fails the build instead of the page.
+      if (c === ')') last = parens.pop() ? 'punct' : 'close';
+      else last = c === ']' ? 'close' : 'punct';
     }
   }
   if (tpl.length) throw new Error('minifyJs: unterminated template expression');
@@ -181,7 +190,8 @@ export function minifyCss(src) {
       i = end + 2;
     } else if (c === '"' || c === "'") {
       let j = i + 1;
-      while (j < src.length && src[j] !== c) j += src[j] === '\\' ? 2 : 1;
+      while (j < src.length && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+      if (j >= src.length || src[j] !== c) throw new Error('minifyCss: unterminated string');
       out += src.slice(i, j + 1);
       i = j + 1;
     } else if (/\s/.test(c)) {
@@ -190,6 +200,8 @@ export function minifyCss(src) {
     } else {
       if ('{};,'.includes(c) && out.endsWith(' ')) out = out.slice(0, -1);
       if (c === '}' && out.endsWith(';')) out = out.slice(0, -1);
+      // an empty value keeps its space: "--v: ;" stays a declaration, not "--v:;"
+      if ((c === ';' || c === '}') && out.endsWith(':')) out += ' ';
       out += c;
       i++;
     }
