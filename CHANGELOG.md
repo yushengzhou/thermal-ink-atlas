@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 
 ## [Unreleased]
 
+### Added
+- `npm run check:links`: checks that every relative link and image in the README, CHANGELOG, `docs/*.md`, `index.html` and `references.html` resolves to a tracked file, and that the release-asset URLs answer (`--offline` skips the network); the offline part also runs as a unit test (#41).
+
 ### Changed
 - Heat view colours each surface by how much hotter or cooler it is than the air at that hour (−8 to +40 degrees, the same on every block) on a diverging mineral palette: blue below the air, paper-neutral at it, amber to cinnabar above. Tree shade, lawns and water now stand apart from sunlit roads and roofs at 3 pm, and at night lawns below the air show blue while asphalt stays warm. Model values are unchanged (#36).
 - Legend in plain degrees: "how much hotter or cooler than the air (°C)", the air at the current hour, "cooler / hotter than the air", and a bar in two equal halves with the note "blue side stretched: small cooling shows". A **show plain °C** button (or `?scale=abs`) switches to the absolute 18–70 °C scale and back. On a phone the legend is a small chip that opens on a tap (#36).
@@ -13,6 +16,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 - Heat cards say how many degrees above or below the air a surface is, next to its °C; numbers and units no longer break across lines (#36).
 - Block 4: the wind lines turn ink grey in the heat view, so they are not read as cool surfaces (#36).
 - `docs/sources.md`: new "Heat view colours" section with the limits, the model's spread over all 12 blocks they come from, the stretched cool side and the walls (#36).
+
+### Removed
+- The promo film `media/thermal-ink-atlas.mp4` (13.9 MB) and the 75 review screenshots in `docs/media/` (about 13 MB) are no longer tracked in git; both are in `.gitignore`. `npm run film` and `npm run screens` still write them locally. The README (English and Chinese) links the film to its v1.0.0 release asset. Older copies stay in the git history (#41).
 
 ## [1.0.0] - 2026-11-28
 
