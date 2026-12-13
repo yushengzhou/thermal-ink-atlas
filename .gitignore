@@ -3,3 +3,5 @@ node_modules/
 test-results/
 dist/
 .DS_Store
+media/thermal-ink-atlas.mp4
+docs/media/

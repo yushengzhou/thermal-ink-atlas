@@ -1,6 +1,7 @@
 // The promo film, rendered frame by frame by the engine (issue #34).
 //
 //   npm run film                      media/thermal-ink-atlas.mp4, poster.jpg, loop.webp, blocks/*.jpg
+//                                     (the mp4 is git-ignored; the published copy is a release asset)
 //   npm run film -- --check           render a few frames twice (fresh browsers, reversed order), compare hashes
 //   npm run film -- --stills=<dir>    one JPEG per shot into <dir> (to frame the cameras), no film
 //   npm run film -- --bitrate=2500000
