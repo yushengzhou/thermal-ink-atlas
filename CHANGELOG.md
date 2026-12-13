@@ -17,11 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 - Block 4: the wind lines turn ink grey in the heat view, so they are not read as cool surfaces (#36).
 - `docs/sources.md`: new "Heat view colours" section with the limits, the model's spread over all 12 blocks they come from, the stretched cool side and the walls (#36).
 
-### Fixed
-- `npm run screens` runs to the end again: it unfolds the folded panels before clicking a card or a glossary term (#41).
-
 ### Removed
 - The promo film `media/thermal-ink-atlas.mp4` (13.9 MB) and the 75 review screenshots in `docs/media/` (about 13 MB) are no longer tracked in git; both are in `.gitignore`. `npm run film` and `npm run screens` still write them locally. The README (English and Chinese) links the film to its v1.0.0 release asset. Older copies stay in the git history (#41).
+
+### Fixed
+- `npm run screens` runs to the end again: it unfolds the folded panels before clicking a card or a glossary term (#41).
 
 ## [1.0.0] - 2026-11-28
 
