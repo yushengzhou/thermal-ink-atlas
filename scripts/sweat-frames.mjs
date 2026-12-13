@@ -1,4 +1,5 @@
-// Close-up frames of the sweat cue for review (docs/media/sweat-*.{jpg,webp}).
+// Close-up frames of the sweat cue for review (sweat-*.{jpg,webp}). Writes to test-results/sweat,
+// or to the folder given as the first argument (e.g. docs/media, which is git-ignored).
 // Usage: node scripts/sweat-frames.mjs <outDir>   writes close-up.png and frame-NNN.png
 // (the animated webp is assembled from the frames with any image tool).
 import { chromium } from 'playwright';

@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 
 ## [Unreleased]
 
+### Added
+- `npm run check:links`: checks that every relative link and image in the README, CHANGELOG, `docs/*.md`, `index.html` and `references.html` resolves to a tracked file, and that the release-asset URLs answer (`--offline` skips the network); the offline part also runs as a unit test (#41).
+
 ### Changed
 - Built pages are compacted at build time (`scripts/minify.mjs`): comments, indentation and blank lines are stripped from the inlined code and the inline CSS is compacted; literals, line breaks between statements and identifiers are unchanged, so every page draws the same pixels, notes and probe values. Pages are 23–25% smaller (243–327 KB instead of 323–426 KB) and the shared core is 235–239 KB instead of 313–317 KB, about 81 KB under the unchanged 320,000-byte budget, which is now measured on the compacted pages. `npm run build -- --readable` writes the uncompacted pages for debugging. `npm run build` now writes `docs/sources.md` and `references.html` first, so build flags reach the page build (#42).
 - Heat view colours each surface by how much hotter or cooler it is than the air at that hour (−8 to +40 degrees, the same on every block) on a diverging mineral palette: blue below the air, paper-neutral at it, amber to cinnabar above. Tree shade, lawns and water now stand apart from sunlit roads and roofs at 3 pm, and at night lawns below the air show blue while asphalt stays warm. Model values are unchanged (#36).
@@ -14,6 +17,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 - Heat cards say how many degrees above or below the air a surface is, next to its °C; numbers and units no longer break across lines (#36).
 - Block 4: the wind lines turn ink grey in the heat view, so they are not read as cool surfaces (#36).
 - `docs/sources.md`: new "Heat view colours" section with the limits, the model's spread over all 12 blocks they come from, the stretched cool side and the walls (#36).
+
+### Removed
+- The promo film `media/thermal-ink-atlas.mp4` (13.9 MB) and the 75 review screenshots in `docs/media/` (about 13 MB) are no longer tracked in git; both are in `.gitignore`. `npm run film` and `npm run screens` still write them locally. The README (English and Chinese) links the film to its v1.0.0 release asset. Older copies stay in the git history (#41).
+
+### Fixed
+- `npm run screens` runs to the end again: it unfolds the folded panels before clicking a card or a glossary term (#41).
 
 ## [1.0.0] - 2026-11-28
 

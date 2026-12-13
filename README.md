@@ -5,12 +5,12 @@
 By [@yushengzhou](https://github.com/yushengzhou)
 
 <p align="center">
-  <a href="media/thermal-ink-atlas.mp4"><img src="media/loop.webp" width="640" alt="An ink drawing of a city block draws itself line by line, fills with colour, then turns into a heat map from 3 pm into the night"></a>
+  <a href="https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4"><img src="media/loop.webp" width="640" alt="An ink drawing of a city block draws itself line by line, fills with colour, then turns into a heat map from 3 pm into the night"></a>
 </p>
 
 <p align="center">
   <b><a href="https://yushengzhou.github.io/thermal-ink-atlas/">Open the live atlas</a></b> ·
-  <b><a href="media/thermal-ink-atlas.mp4">Watch the 44-second film</a></b> ·
+  <b><a href="https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4">Watch the 44-second film</a></b> ·
   <a href="https://yushengzhou.github.io/thermal-ink-atlas/references.html">Sources</a>
 </p>
 
@@ -71,9 +71,9 @@ Each line is what the block's own model shows (the numbers are the ones on its p
 
 ## The film
 
-[![The film's poster frame: block 1 in the heat view at 3 pm](media/poster.jpg)](media/thermal-ink-atlas.mp4)
+[![The film's poster frame: block 1 in the heat view at 3 pm](media/poster.jpg)](https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4)
 
-[`media/thermal-ink-atlas.mp4`](media/thermal-ink-atlas.mp4) (44 s, 1920×1080, H.264) was not screen-recorded:
+[`thermal-ink-atlas.mp4`](https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4) (44 s, 1920×1080, H.264, 13.9 MB, an asset of release v1.0.0) was not screen-recorded:
 `npm run film` asks the engine for each frame in turn, adds the captions, and encodes the frames in the browser.
 Every number in a caption is read from the block's own model output.
 
@@ -197,6 +197,13 @@ npm run film -- --check   # renders a few film frames twice and compares their h
 canvas, encodes H.264 with WebCodecs and writes the MP4 with a small muxer in
 [`scripts/film.mjs`](scripts/film.mjs); no ffmpeg is needed. Nothing in `media/` is used by the pages.
 
+The film and the review screenshots are generated locally and not kept in git: `npm run film` writes
+`media/thermal-ink-atlas.mp4` (the published copy is the [v1.0.0 release asset](https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4)), and
+`npm run screens` writes the review screenshots to `docs/media/` (both paths are in `.gitignore`).
+The poster, the loop and the block stills in `media/` stay tracked because this README shows them.
+`npm run check:links` checks every relative link and image in the README, CHANGELOG, `docs/*.md`,
+`index.html` and `references.html`, and that the release URLs answer.
+
 The built pages are compacted: [`scripts/minify.mjs`](scripts/minify.mjs) strips comments, indentation and blank
 lines from the inlined code and compacts the inline CSS, leaving every string, template and regex literal and every
 line break between statements as it was, and renames nothing (no minifier package; the build uses esbuild, a pinned
@@ -214,12 +221,12 @@ MIT, see [`LICENSE`](LICENSE).
 [English](#thermal-ink-atlas) · **中文**
 
 <p align="center">
-  <a href="media/thermal-ink-atlas.mp4"><img src="media/poster.jpg" width="640" alt="宣传短片封面：街区 1 下午 3 点的热力视图"></a>
+  <a href="https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4"><img src="media/poster.jpg" width="640" alt="宣传短片封面：街区 1 下午 3 点的热力视图"></a>
 </p>
 
 <p align="center">
   <b><a href="https://yushengzhou.github.io/thermal-ink-atlas/">打开在线图集</a></b> ·
-  <b><a href="media/thermal-ink-atlas.mp4">观看 44 秒宣传短片</a></b> ·
+  <b><a href="https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4">观看 44 秒宣传短片</a></b> ·
   <a href="https://yushengzhou.github.io/thermal-ink-atlas/references.html">文献</a>
 </p>
 
@@ -278,7 +285,7 @@ MIT, see [`LICENSE`](LICENSE).
 
 ## 宣传短片
 
-[`media/thermal-ink-atlas.mp4`](media/thermal-ink-atlas.mp4)（44 秒，1920×1080，H.264）不是录屏：
+[`thermal-ink-atlas.mp4`](https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4)（44 秒，1920×1080，H.264，13.9 MB，发布版 v1.0.0 的附件）不是录屏：
 `npm run film` 逐帧向引擎要画面，叠加字幕，再在浏览器里编码。字幕里的每个数字都读自该街区自身的模型输出。
 
 ## 模型怎么算
@@ -374,6 +381,12 @@ npm run film -- --check   # 把几帧画面渲染两次并比较哈希值
 `npm run film` 在无头 Chromium 中通过页面的确定性接口（`atlas.seek(frame, camera)` 以及 `?f`、`?cam`、`?thermal`、`?hour`
 查询参数）驱动已构建的页面，在画布上叠加字幕，用 WebCodecs 编码 H.264，再由 [`scripts/film.mjs`](scripts/film.mjs)
 中一个小型封装器写成 MP4，无需 ffmpeg。页面本身不使用 `media/` 里的任何文件。
+
+宣传短片和评审截图都在本地生成，不放进 git：`npm run film` 写出 `media/thermal-ink-atlas.mp4`
+（发布的版本是 [v1.0.0 发布版附件](https://github.com/yushengzhou/thermal-ink-atlas/releases/download/v1.0.0/thermal-ink-atlas.mp4)），`npm run screens` 把评审截图写到 `docs/media/`
+（两个路径都在 `.gitignore` 中）。`media/` 里的封面、循环动图和各街区截图仍然保留在仓库里，因为本 README 要显示它们。
+`npm run check:links` 检查 README、CHANGELOG、`docs/*.md`、`index.html` 和 `references.html` 里的每个相对链接和图片，
+并确认发布版链接可以访问。
 
 构建出的页面是压缩过的：[`scripts/minify.mjs`](scripts/minify.mjs) 去掉内联代码里的注释、缩进和空行，并压缩内联 CSS；
 所有字符串、模板和正则字面量以及语句之间的换行都原样保留，也不改任何标识符名（不用压缩工具；构建时只把固定版本的开发依赖 esbuild 当作解析器，确认压缩后的代码仍是同一个程序，否则构建失败）。引擎源码保留注释。

@@ -10,7 +10,8 @@
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/",
     "screens": "node scripts/screens.mjs",
     "fixtures": "node scripts/fixtures.mjs",
-    "film": "node scripts/film.mjs"
+    "film": "node scripts/film.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
