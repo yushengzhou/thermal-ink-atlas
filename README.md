@@ -185,7 +185,8 @@ Key sources per block:
 
 ```sh
 npm ci
-npm run build   # rebuilds the single-file pages, docs/sources.md and references.html
+npm run build   # rebuilds docs/sources.md, references.html and the single-file pages
+npm run build -- --readable   # the same pages uncompacted, for debugging (do not commit)
 npm test        # unit tests and Playwright checks (what CI runs)
 npm run film    # re-renders media/ (about a minute; not part of npm test or CI)
 npm run film -- --check   # renders a few film frames twice and compares their hashes
@@ -195,6 +196,11 @@ npm run film -- --check   # renders a few film frames twice and compares their h
 (`atlas.seek(frame, camera)` and the `?f`, `?cam`, `?thermal`, `?hour` query modes), draws the captions on a
 canvas, encodes H.264 with WebCodecs and writes the MP4 with a small muxer in
 [`scripts/film.mjs`](scripts/film.mjs); no ffmpeg is needed. Nothing in `media/` is used by the pages.
+
+The built pages are compacted: [`scripts/minify.mjs`](scripts/minify.mjs) strips comments, indentation and blank
+lines from the inlined code and compacts the inline CSS, leaving every string, template and regex literal and every
+line break between statements as it was (no minifier dependency, no renamed identifiers). The engine sources keep their
+comments. `npm run build -- --readable` writes the pages uncompacted, exactly as the sources read, for debugging.
 
 ## Licence
 
@@ -357,7 +363,8 @@ MIT, see [`LICENSE`](LICENSE).
 
 ```sh
 npm ci
-npm run build   # 重新生成单文件页面、docs/sources.md 和 references.html
+npm run build   # 重新生成 docs/sources.md、references.html 和单文件页面
+npm run build -- --readable   # 生成未压缩的同一批页面，便于调试（不要提交）
 npm test        # 单元测试和 Playwright 检查（CI 运行的就是这些）
 npm run film    # 重新渲染 media/（约一分钟；不属于 npm test，也不在 CI 中运行）
 npm run film -- --check   # 把几帧画面渲染两次并比较哈希值
@@ -366,6 +373,10 @@ npm run film -- --check   # 把几帧画面渲染两次并比较哈希值
 `npm run film` 在无头 Chromium 中通过页面的确定性接口（`atlas.seek(frame, camera)` 以及 `?f`、`?cam`、`?thermal`、`?hour`
 查询参数）驱动已构建的页面，在画布上叠加字幕，用 WebCodecs 编码 H.264，再由 [`scripts/film.mjs`](scripts/film.mjs)
 中一个小型封装器写成 MP4，无需 ffmpeg。页面本身不使用 `media/` 里的任何文件。
+
+构建出的页面是压缩过的：[`scripts/minify.mjs`](scripts/minify.mjs) 去掉内联代码里的注释、缩进和空行，并压缩内联 CSS；
+所有字符串、模板和正则字面量以及语句之间的换行都原样保留（不依赖压缩工具，也不改标识符名）。引擎源码保留注释。
+`npm run build -- --readable` 输出未压缩、与源码一致的页面，便于调试。
 
 ## 许可
 
