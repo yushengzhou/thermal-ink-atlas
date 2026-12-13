@@ -3,7 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { checkRelative, targets } from '../../scripts/check-links.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -25,4 +28,16 @@ test('the film and the review screenshots are not tracked', () => {
   assert.equal(files.trim(), '');
   const ignored = execFileSync('git', ['check-ignore', 'media/thermal-ink-atlas.mp4', 'docs/media/x.jpg'], { cwd: root, encoding: 'utf8' });
   assert.equal(ignored.trim().split('\n').length, 2);
+});
+
+test('importing the checker outside a git checkout does not throw (it reads files and git only when called)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tia-links-'));
+  try {
+    mkdirSync(join(dir, 'scripts'));
+    copyFileSync(join(root, 'scripts/check-links.mjs'), join(dir, 'scripts/check-links.mjs'));
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', `const m = await import(${JSON.stringify(pathToFileURL(join(dir, 'scripts/check-links.mjs')).href)}); console.log(typeof m.checkRelative);`], { cwd: dir, encoding: 'utf8' });
+    assert.equal(out.trim(), 'function');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

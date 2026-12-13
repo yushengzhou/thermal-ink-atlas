@@ -15,7 +15,8 @@ import { dirname, join, normalize, relative } from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const RELEASE = /^https:\/\/github\.com\/yushengzhou\/thermal-ink-atlas\/releases\/download\//;
 
-export const FILES = [
+/** The files checked (read when called, so importing this module touches neither the disk nor git). */
+export const docFiles = () => [
   'README.md',
   'CHANGELOG.md',
   ...readdirSync(join(root, 'docs'))
@@ -43,15 +44,14 @@ export function targets(name, text) {
   return out.map((t) => t.replace(/&amp;/g, '&').trim()).filter(Boolean);
 }
 
-const tracked = new Set(
-  execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
-    .split('\0')
-    .filter(Boolean),
-);
-const isTrackedPath = (p) => tracked.has(p) || [...tracked].some((f) => f.startsWith(`${p.replace(/\/$/, '')}/`));
-
-/** Problems with the relative links of the listed files (no network). */
-export function checkRelative(files = FILES) {
+/** Problems with the relative links of the listed files (no network). Needs a git checkout (git ls-files). */
+export function checkRelative(files = docFiles()) {
+  const tracked = new Set(
+    execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
+      .split('\0')
+      .filter(Boolean),
+  );
+  const isTrackedPath = (p) => tracked.has(p) || [...tracked].some((f) => f.startsWith(`${p.replace(/\/$/, '')}/`));
   const bad = [];
   const release = new Set();
   let count = 0;
@@ -96,14 +96,15 @@ async function head(url) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv[1])) {
   const offline = process.argv.includes('--offline');
-  const { bad, count, release } = checkRelative();
+  const files = docFiles();
+  const { bad, count, release } = checkRelative(files);
   if (!offline) {
     for (const u of release) {
       const err = await head(u);
       if (err) bad.push(`release URL ${u}: ${err}`);
     }
   }
-  console.log(`${FILES.length} files, ${count} relative links, ${release.length} release URLs${offline ? ' (not fetched: --offline)' : ' (HEAD)'}`);
+  console.log(`${files.length} files, ${count} relative links, ${release.length} release URLs${offline ? ' (not fetched: --offline)' : ' (HEAD)'}`);
   if (bad.length) {
     console.error(`${bad.length} broken:\n  ${bad.join('\n  ')}`);
     process.exit(1);
