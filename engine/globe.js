@@ -15,7 +15,7 @@
 // it reads Thermal.store (15-min samples of the design day).
 // Pure functions (region, means, peak, crossings, excess, spring) are exported
 // for the unit tests; globeApp() builds the page parts.
-import { iso, clamp, ISO_C, ISO_S, ISO_Z } from './core.js';
+import { iso, clamp, ISO_C, ISO_S, ISO_Z, noise1 } from './core.js';
 import { STORE } from './thermal.js';
 
 export const GLOBE_SIDE = 130; // default piece of the block in the globe, m
@@ -141,6 +141,93 @@ export function springStep(a, v, dt, k = 70, zeta = 0.16) {
 const hhmm = (h) => `${String(Math.floor(((h % 24) + 24) % 24)).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 const smooth = (x) => x * x * (3 - 2 * x);
 
+// ---- ink: hand-drawn lines for the glass and the plinth (same pen as the block) -----
+const f1 = (v) => v.toFixed(2);
+/** A wobbly arc (SVG path d): centre, radius, angles in degrees (0 = right, clockwise), seed, wobble. */
+export function inkArc(cx, cy, r, a0, a1, seed = 1, wob = 0.35) {
+  const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / 4));
+  let d = '';
+  for (let k = 0; k <= n; k++) {
+    const a = a0 + ((a1 - a0) * k) / n;
+    const rr = r + wob * noise1(a / 23, seed) + 0.4 * wob * noise1(a / 7, seed + 9);
+    const x = cx + rr * Math.cos((a * Math.PI) / 180);
+    const y = cy + rr * Math.sin((a * Math.PI) / 180);
+    d += `${k ? 'L' : 'M'}${f1(x)} ${f1(y)}`;
+  }
+  return d;
+}
+/** A wobbly polyline through points [[x, y], ...] (SVG path d). */
+export function inkLine(pts, seed = 1, wob = 0.3) {
+  let d = '';
+  pts.forEach(([x, y], k) => {
+    const j = k === 0 || k === pts.length - 1 ? 0.3 : 1;
+    d += `${k ? 'L' : 'M'}${f1(x + j * wob * noise1(k * 1.7, seed))} ${f1(y + j * wob * noise1(k * 1.7, seed + 5))}`;
+  });
+  return d;
+}
+const INK = '#2b2621';
+const PAPER = '#fbf7ee';
+/** The glass, in ink: a double contour broken where the light is, a few strokes of paper for the highlights, hatching in the shaded rim; the middle stays clear. */
+function glassSvg() {
+  const p = (d, w, o, c = INK, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" fill="none" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+  let g = '';
+  // outer wall, twice (a pen goes round twice), with the gap of the light at the upper left
+  g += p(inkArc(50, 50, 49.2, 238, 560, 3, 0.25), 0.55, 0.85);
+  g += p(inkArc(50, 50, 49.0, 244, 552, 4, 0.3), 0.28, 0.5);
+  // inner wall: only on the shaded side
+  g += p(inkArc(50, 50, 46.9, -30, 120, 6, 0.25), 0.22, 0.45);
+  g += p(inkArc(50, 50, 46.9, 150, 190, 7, 0.25), 0.18, 0.3);
+  // highlights: paper strokes over the sky
+  g += p(inkArc(50, 50, 43.5, 200, 232, 8, 0.2), 1.6, 0.95, PAPER);
+  g += p(inkArc(50, 50, 41.2, 206, 220, 9, 0.2), 0.7, 0.95, PAPER);
+  g += p(inkArc(50, 50, 44, 300, 308, 10, 0.1), 0.9, 0.85, PAPER);
+  // hatching in the lower right rim
+  for (let a = 22; a <= 74; a += 6) {
+    const r0 = 44.2 + 0.6 * noise1(a, 11);
+    const r1 = 48.4;
+    const rad = (x) => (x * Math.PI) / 180;
+    const x0 = 50 + r0 * Math.cos(rad(a));
+    const y0 = 50 + r0 * Math.sin(rad(a));
+    const x1 = 50 + r1 * Math.cos(rad(a - 6));
+    const y1 = 50 + r1 * Math.sin(rad(a - 6));
+    g += p(inkLine([[x0, y0], [x1, y1]], a, 0.15), 0.16, 0.28);
+  }
+  return g;
+}
+/** The plinth, in ink and a light wash: brass collar, turned walnut drum, felt; its hatched shadow and a patch of light on the table. viewBox 0 0 200 60. */
+function plinthSvg() {
+  const p = (d, w, o, fill = 'none', fo = 0) => `<path d="${d}" stroke="${INK}" stroke-width="${w}" stroke-opacity="${o}" fill="${fill}" fill-opacity="${fo}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ell = (cx, cy, rx, ry, a0, a1, seed, wob = 0.25) => {
+    const n = Math.ceil(Math.abs(a1 - a0) / 5);
+    const pts = [];
+    for (let k = 0; k <= n; k++) {
+      const a = ((a0 + ((a1 - a0) * k) / n) * Math.PI) / 180;
+      pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    return inkLine(pts, seed, wob);
+  };
+  let g = '';
+  // table: hatched shadow under the plinth and a pale patch of light
+  g += `<ellipse cx="128" cy="55" rx="30" ry="3.6" fill="#f2d48a" fill-opacity=".4"/>`;
+  for (let x = 22; x <= 172; x += 3.2) g += p(inkLine([[x, 53.6 + 0.6 * noise1(x, 2)], [x + 5, 56.2]], x, 0.2), 0.22, 0.28 * (1 - Math.abs(x - 97) / 90));
+  // felt pad
+  g += p(ell(100, 49.5, 84, 4.2, 0, 180, 21), 0.35, 0.7, '#4a4a37', 0.55);
+  // drum: walnut wash, outline, grain
+  const drum = `M14 14 C 15 30, 16 40, 18 47 ${ell(100, 47, 82, 5.4, 180, 0, 22, 0).replace(/^M[^L]*L/, 'L')} C 184 40, 185 30, 186 14 Z`;
+  g += `<path d="${drum}" fill="#9b6b43" fill-opacity=".5" stroke="none"/>`;
+  g += `<path d="M22 14 C 23 30, 25 40, 30 49 L 40 50 C 36 40, 34 28, 34 14 Z" fill="#3a2618" fill-opacity=".18"/>`;
+  g += `<path d="M178 14 C 177 30, 175 40, 170 49 L 160 50 C 164 40, 166 28, 166 14 Z" fill="#3a2618" fill-opacity=".25"/>`;
+  g += p(inkLine([[14, 14], [15, 30], [18, 47]], 23), 0.5, 0.85);
+  g += p(inkLine([[186, 14], [185, 30], [182, 47]], 24), 0.5, 0.85);
+  g += p(ell(100, 47, 82, 5.4, 180, 0, 25), 0.5, 0.85);
+  for (const [x, s] of [[44, 26], [58, 27], [72, 28], [128, 29], [142, 30], [157, 31]]) g += p(inkLine([[x, 16], [x + 1, 26], [x - 0.5, 36], [x + 0.5, 47]], s, 0.4), 0.16, 0.35);
+  // brass collar: a band with its top ellipse
+  g += p(ell(100, 12, 88, 5, 0, 360, 32, 0.15), 0.45, 0.85, '#e3c272', 0.55);
+  g += p(ell(100, 15.5, 86, 5, 0, 180, 33, 0.15), 0.35, 0.7);
+  g += p(ell(100, 12, 80, 3.6, 200, 340, 34, 0.1), 0.25, 0.4);
+  return g;
+}
+
 // ---- sound (Web Audio, made on the spot; off until the sound switch is on) ----------
 function makeSound() {
   let ac = null;
@@ -222,7 +309,36 @@ function makeSound() {
       s.connect(hp).connect(g).connect(ac.destination);
       s.start();
     },
-    whoosh() {
+    /** Glass: a few inharmonic partials, struck (a grab of the dome). */
+    chime() {
+      if (!this.on || !ac) return;
+      const t = ac.currentTime;
+      for (const [f, a, d] of [[1760, 0.05, 1.6], [2794, 0.03, 1.1], [4186, 0.018, 0.7], [5920, 0.01, 0.45]]) {
+        const o = ac.createOscillator();
+        o.frequency.value = f;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(a, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + d);
+      }
+    },
+    /** Wood: the base set back down on the table. */
+    thud() {
+      if (!this.on || !ac) return;
+      const t = ac.currentTime;
+      const o = ac.createOscillator();
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.25);
+    },
+    whoosh(p = 1) {
       if (!this.on || !ac) return;
       const s = ac.createBufferSource();
       s.buffer = noise(ac, 0.9);
@@ -233,7 +349,7 @@ function makeSound() {
       bp.frequency.exponentialRampToValueAtTime(1800, ac.currentTime + 0.5);
       const g = ac.createGain();
       g.gain.setValueAtTime(0.0001, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.2, ac.currentTime + 0.15);
+      g.gain.exponentialRampToValueAtTime(0.05 + 0.2 * p, ac.currentTime + 0.15);
       g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.9);
       s.connect(bp).connect(g).connect(ac.destination);
       s.start();
@@ -285,24 +401,13 @@ export function globeApp(env) {
   doc.body.insertAdjacentHTML(
     'beforeend',
     `<canvas id="gFx" aria-hidden="true"></canvas>
-    <svg id="gGlass" viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <radialGradient id="gRim" cx="50%" cy="50%" r="50%"><stop offset="80%" stop-color="#2b2621" stop-opacity="0"/><stop offset="96%" stop-color="#2b2621" stop-opacity=".22"/><stop offset="100%" stop-color="#fff" stop-opacity=".35"/></radialGradient>
-        <filter id="gBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".8"/></filter>
-        <filter id="gBlur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".3"/></filter>
-      </defs>
-      <circle cx="50" cy="50" r="49.6" fill="url(#gRim)"/>
-      <circle cx="50" cy="50" r="49.6" fill="none" stroke="#2b2621" stroke-opacity=".35" stroke-width=".25"/>
-      <path d="M15 34 A37 37 0 0 1 40 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".55" filter="url(#gBlur)"/>
-      <path d="M17.5 32 A35 35 0 0 1 31 17" stroke="#fff" stroke-width=".8" stroke-linecap="round" fill="none" opacity=".85" filter="url(#gBlur2)"/>
-      <ellipse cx="70" cy="19" rx="2.6" ry="1.3" transform="rotate(35 70 19)" fill="#fff" opacity=".4" filter="url(#gBlur2)"/>
-      <path d="M21 85 A41 41 0 0 0 79 85" stroke="#fff" stroke-width=".6" fill="none" opacity=".35" filter="url(#gBlur2)"/>
-      <g id="gMist" opacity="0"><circle cx="50" cy="50" r="49" fill="#fff" opacity=".0"/></g>
-    </svg>
+    <svg id="gGlass" viewBox="0 0 100 100" aria-hidden="true">${glassSvg()}</svg>
     <div id="gBase">
-      <div class="g-collar"></div>
-      <div class="g-wood">
-        <div class="g-plate"><span class="g-name">${title}</span> · <b id="gClock">24-hour average</b></div>
+      <div class="g-plinth">
+        <svg class="g-draw" viewBox="0 0 200 60" aria-hidden="true">${plinthSvg()}</svg>
+        <div class="g-plate"><span class="g-name">${title}</span><b id="gClock">24-hour average</b></div>
+      </div>
+      <div class="g-controls">
         <div class="g-row g-main">
           <button type="button" id="gShake" class="g-knob" title="Shake the globe (or drag it, or shake your phone)">Shake</button>
           <div class="g-thermo" title="Surface temperature at this spot, from the model"><span class="g-tube"><i id="gCol"></i></span><span><b id="gTemp"></b> <small>${probeName} surface</small><br><em id="gDelta"></em></span></div>
@@ -313,8 +418,8 @@ export function globeApp(env) {
           <button type="button" class="g-sw" data-g="lift" aria-pressed="false" title="Take the glass off: the whole block, with the time of day"><i></i>whole block</button>
           <button type="button" id="gDrawerBtn" class="g-drawer" aria-expanded="false" aria-controls="gDrawer">how to read · sources</button>
         </div>
-      </div>
       <p class="g-fine"><b class="g-red">Red</b>: hotter than its own 24-hour average. <b>Shimmer</b>: ground hotter than the air. ${COOL_H} hours of cooling, sped up. Shaking shows the heat; it changes no number.</p>
+      </div>
     </div>
     <div id="gDrawer" role="dialog" aria-label="Notes and sources" hidden>
       <div class="hand">How to read the globe</div>
@@ -363,9 +468,11 @@ export function globeApp(env) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const narrow = vw < 640;
-    const D = Math.max(220, Math.min(vw - (narrow ? 12 : 40), (vh - (narrow ? 150 : 120)) / 1.12));
-    const baseH = Math.max(narrow ? 150 : 118, D * 0.16);
-    const top = Math.max(narrow ? 70 : 24, (vh - D - baseH + D * 0.06) / 2);
+    // the plinth is about 0.17 D tall; the controls under it need about ctl px
+    const ctl = narrow ? 150 : 112;
+    const D = Math.max(220, Math.min(vw - (narrow ? 12 : 40), (vh - ctl - (narrow ? 70 : 30)) / 1.15));
+    const baseH = Math.max(36, D * 0.12);
+    const top = Math.max(narrow ? 64 : 14, (vh - D * 1.15 - ctl) / 2);
     const cx = vw / 2;
     const cy = top + D / 2;
     // fit the piece: its projected width, and its height with the tallest thing on it
@@ -375,12 +482,15 @@ export function globeApp(env) {
     const z = Math.min((D * 0.9) / pw, (D * 0.72) / ph);
     // centre of the piece's ground diamond a little below the globe's centre
     const P = [(x0 + x1) / 2, (y0 + y1) / 2];
-    const ty = cy + D * 0.05;
+    // tall pieces (towers) sit lower, so their tops stay inside the glass
+    const ty = cy + D * 0.03 + 0.5 * hMax * ISO_Z * z;
     const d = (ty - vh / 2) / (2 * ISO_S * z);
     G.layout = { vw, vh, D, baseH, top, cx, cy, z, cam: { z, cx: P[0] - d, cy: P[1] - d } };
     Object.assign(sky.style, { left: `${cx - D / 2}px`, top: `${top}px`, width: `${D}px`, height: `${D}px` });
     Object.assign(glass.style, { left: `${cx - D / 2}px`, top: `${top}px`, width: `${D}px`, height: `${D}px` });
-    Object.assign(base.style, { left: `${cx - D * 0.36}px`, top: `${top + D * 0.93}px`, width: `${D * 0.72}px` });
+    const bw = Math.min(vw - 12, Math.max(D * 0.8, 340));
+    Object.assign(base.style, { left: `${cx - bw / 2}px`, top: `${top + D * 0.965}px`, width: `${bw}px` });
+    base.style.setProperty('--pw', `${D * 0.58}px`);
     base.style.setProperty('--bh', `${baseH}px`);
     base.style.setProperty('--fs', `${clamp(D / 52, 11, 16)}px`);
     S.cam = { ...G.layout.cam };
@@ -486,9 +596,11 @@ export function globeApp(env) {
 
   // ---- shake --------------------------------------------------------------------------
   const now = () => performance.now() / 1000;
-  const shake = (kick = 0.18) => {
+  /** Shake with strength p (0..1): a harder shake tips the globe further and stirs the air more. */
+  const shake = (kick = 0.18, p = 0.7) => {
     if (!G.on) return;
     const t = now();
+    G.power = clamp(p, 0.2, 1);
     G.rate += (G.tilt >= 0 ? -1 : 1) * kick * 9;
     if (t - G.lastShake < 0.6 && G.phase !== 'rest') return;
     G.lastShake = t;
@@ -497,7 +609,7 @@ export function globeApp(env) {
     G.t = 0;
     G.restHour = G.restHour ?? S.hour;
     env.setHour(peak());
-    sound.whoosh();
+    sound.whoosh(G.power);
   };
   $('gShake').addEventListener('click', () => {
     askMotion();
@@ -507,33 +619,50 @@ export function globeApp(env) {
   // drag the globe: tilt follows the pointer; a lively drag shakes
   canvas.addEventListener('pointerdown', (e) => {
     if (!G.on) return;
-    G.drag = { x: e.clientX, last: e.clientX, tl: now(), dist: 0, shook: false };
+    G.drag = { x: e.clientX, last: e.clientX, tl: now(), dist: 0, shook: false, v: 0 };
+    sound.chime();
   });
   canvas.addEventListener('pointermove', (e) => {
     const d = G.drag;
     if (!G.on || !d) return;
     const dx = e.clientX - d.last;
+    const t = now();
+    const dt = Math.max(1 / 240, t - d.tl);
+    // smoothed drag speed, in globe widths per second
+    d.v = 0.7 * d.v + 0.3 * (Math.abs(dx) / dt / G.layout.D);
+    d.tl = t;
     d.dist += Math.abs(dx);
     d.last = e.clientX;
     G.tilt = clamp((e.clientX - d.x) / (G.layout.D * 1.2), -0.25, 0.25);
     G.rate = 0;
-    if (!d.shook && d.dist > G.layout.D * 0.35) {
+    if (!d.shook && d.dist > G.layout.D * 0.35 && d.v > 0.8) {
       d.shook = true;
-      shake(0);
+      shake(0, clamp(d.v / 4, 0.2, 1));
     }
   });
   const endDrag = () => {
+    if (G.drag && Math.abs(G.tilt) > 0.03) sound.thud();
     G.drag = null;
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  // Space: a vigorous double shake
+  window.addEventListener('keydown', (e) => {
+    if (!G.on || e.key !== ' ' || (e.target && /INPUT|BUTTON|TEXTAREA/.test(e.target.tagName))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    shake(0.26, 1);
+    setTimeout(() => {
+      G.rate += (G.tilt >= 0 ? -1 : 1) * 0.22 * 9;
+    }, 220);
+  }, true);
   // phones: shake the phone (iOS asks once, on a tap of the shake knob)
   let motionAsked = false;
   const onMotion = (e) => {
     const a = e.accelerationIncludingGravity || e.acceleration;
     if (!a) return;
     const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
-    if (Math.abs(m - 9.81) > 9) shake(0.2);
+    if (Math.abs(m - 9.81) > 9) shake(0.2, clamp((Math.abs(m - 9.81) - 9) / 15 + 0.4, 0.4, 1));
   };
   const askMotion = () => {
     if (motionAsked) return;
@@ -663,7 +792,7 @@ export function globeApp(env) {
         meanEx = paintField(v, G.t);
         // shimmer: strips of the drawing pushed sideways, kept only where the air is hot
         // shimmer: where the ground is hotter than the air (the real cause of heat haze)
-        const amp = reduce ? 0 : R.dpr * (1.2 + 5 * wobble) * Math.max(G.haze, wobble);
+        const amp = reduce ? 0 : R.dpr * (1.2 + 6 * wobble * (G.power ?? 0.7)) * Math.max(G.haze, wobble);
         if (amp > 0.05) {
           shc.setTransform(1, 0, 0, 1, 0, 0);
           shc.globalCompositeOperation = 'source-over';
@@ -734,6 +863,13 @@ export function globeApp(env) {
     if (panel) $('gCards').appendChild(panel);
     layout();
     S.hour = peak();
+    if (!reduce) {
+      setTimeout(() => {
+        G.rate += 0.9;
+        $('gShake').classList.add('g-hint');
+      }, 900);
+      setTimeout(() => $('gShake').classList.remove('g-hint'), 4200);
+    }
   }
   sync();
 

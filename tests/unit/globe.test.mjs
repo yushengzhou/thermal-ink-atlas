@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWorld } from '../../engine/world.js';
 import { runModel, STORE } from '../../engine/thermal.js';
-import { globeRegion, regionCells, dailyMeans, peakHour, crossTimes, excessAt, hazeAt, globeStats, springStep, GLOBE_SIDE } from '../../engine/globe.js';
+import { globeRegion, regionCells, dailyMeans, peakHour, crossTimes, excessAt, hazeAt, globeStats, springStep, inkArc, inkLine, GLOBE_SIDE } from '../../engine/globe.js';
 import { SCENE } from '../../cities/asphalt-park/scene.js';
 import { SCENE as HUTONG } from '../../cities/hutong/scene.js';
 
@@ -82,4 +82,12 @@ test('the shimmer follows surface minus air, and some ground is still warmer tha
     if (q > 2) warm++;
   }
   assert.ok(warm > 0, 'calm is not cool: some ground stays warmer than the air 6 h after the peak');
+});
+
+test('ink arcs wobble a little round their circle and are the same every time', () => {
+  const d = inkArc(50, 50, 40, 0, 360, 3, 0.3);
+  assert.equal(d, inkArc(50, 50, 40, 0, 360, 3, 0.3));
+  const pts = d.slice(1).split('L').map((p) => p.split(' ').map(Number));
+  for (const [x, y] of pts) assert.ok(Math.abs(Math.hypot(x - 50, y - 50) - 40) < 0.6);
+  assert.match(inkLine([[0, 0], [5, 5], [10, 0]], 1), /^M[-0-9.]+ [-0-9.]+L/);
 });
