@@ -5996,7 +5996,7 @@ if (L.grab) {
 moveTo(e.clientX + L.grab.dx, e.clientY + L.grab.dy);
 return true;
 }
-if (e.pointerType === 'mouse') moveTo(e.clientX, e.clientY);
+if (e.pointerType === 'mouse' && L.placed) moveTo(e.clientX, e.clientY);
 return false;
 };
 const up = (e) => {

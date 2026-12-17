@@ -439,7 +439,8 @@ export function loupeApp(env) {
       moveTo(e.clientX + L.grab.dx, e.clientY + L.grab.dy);
       return true;
     }
-    if (e.pointerType === 'mouse') moveTo(e.clientX, e.clientY);
+    // the lens follows the mouse once it is placed (a browser may send a stray move to 0, 0 while the page loads)
+    if (e.pointerType === 'mouse' && L.placed) moveTo(e.clientX, e.clientY);
     return false;
   };
   const up = (e) => {
