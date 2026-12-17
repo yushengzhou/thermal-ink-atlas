@@ -72,25 +72,120 @@ test('the reading under the crosshair is the model\'s surface temperature and it
   await context.close();
 });
 
-test('pin and compare: a click pins the spot, the card then compares with the pin', async () => {
+test('pin and compare: the pin keeps its hour and value; the lens is carried by dragging its glass', async () => {
   const { page, context, errors } = await openLoupe();
   const [hot, cool] = await page.evaluate(() => atlas.loupe.marks());
+  await page.click('#lpPin');
+  // drag the glass from the hottest spot to the coolest
   await page.mouse.move(hot.sx, hot.sy);
-  await page.mouse.click(hot.sx, hot.sy);
-  await page.mouse.move(cool.sx, cool.sy);
+  await page.mouse.down();
+  await page.mouse.move(cool.sx, cool.sy, { steps: 12 });
+  await page.mouse.up();
   await page.waitForFunction(() => atlas.loupe.card().cmp !== '');
   const r = await page.evaluate(() => ({ pins: atlas.loupe.pins(), card: atlas.loupe.card(), els: document.querySelectorAll('.lp-pin').length, read: atlas.loupe.state().read }));
   assert.equal(r.pins.length, 1);
   assert.equal(r.els, 1);
-  assert.equal(r.card.cmp, `${Math.round(Math.abs(r.read.ts - hot.ts))}° cooler than pin 1 (${r.pins[0].name})`);
-  // at most three pins: the oldest goes
+  assert.ok(Math.abs(r.read.ts - cool.ts) < 1e-6);
+  assert.equal(r.card.cmp, `${Math.round(Math.abs(r.read.ts - hot.ts))}° cooler than pin 1 (${r.pins[0].name}, 15:00)`);
+  // a new hour leaves the pin as it was
+  await page.keyboard.press('ArrowRight');
+  const p2 = await page.evaluate(() => atlas.loupe.pins()[0]);
+  assert.equal(p2.ts, r.pins[0].ts);
+  assert.equal(p2.hour, 15);
+  // at most three pins: the oldest goes; a click on a pin's label removes it
   await page.evaluate(() => {
     for (let k = 0; k < 4; k++) atlas.loupe.pin();
   });
   assert.equal(await page.evaluate(() => atlas.loupe.pins().length), 3);
-  // a click on a pin's label removes it
-  await page.locator('.lp-pin').last().click();
+  // carry the lens off the pins (they sit under the glass), then click a label
+  const lb = await page.locator('#lpLens').boundingBox();
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(lb.x + lb.width / 2 - 260, lb.y + lb.height / 2 + 120, { steps: 12 });
+  await page.mouse.up();
+  await page.locator('.lp-pin span').last().click({ force: true });
   assert.equal(await page.evaluate(() => atlas.loupe.pins().length), 2);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the lens stays put while the mouse goes to the card, and the card\'s buttons work', async () => {
+  const { page, context, errors } = await openLoupe();
+  const s0 = await page.evaluate(() => atlas.loupe.state());
+  const bb = await page.locator('#lpMore').boundingBox();
+  await page.mouse.move(s0.x, s0.y);
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, { steps: 20 });
+  const s1 = await page.evaluate(() => atlas.loupe.state());
+  assert.equal(s1.x, s0.x);
+  assert.equal(s1.y, s0.y);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  assert.equal(await page.evaluate(() => document.getElementById('card').dataset.open), '1');
+  // a click on the map away from the lens sets it down there
+  await page.keyboard.press('Escape');
+  await page.mouse.click(300, 380);
+  const s2 = await page.evaluate(() => atlas.loupe.state());
+  assert.ok(Math.abs(s2.x - 300) < 1 && Math.abs(s2.y - 380) < 1, JSON.stringify(s2));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('time: arrow keys step a quarter hour; a dot takes the lens and the sun to its hour; the day curve sets the time', async () => {
+  const { page, context, errors } = await openLoupe();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => atlas.state().hour), 15.5);
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.evaluate(() => atlas.state().hour), 15.25);
+  await page.click('.lp-mark[data-kind="slow"]', { force: true });
+  const r = await page.evaluate(() => ({ hour: atlas.state().hour, card: atlas.loupe.card(), mark: atlas.loupe.state().mark }));
+  assert.equal(r.hour, 22);
+  assert.equal(r.mark, 'slow');
+  assert.match(r.card.why, /^At 22:00 the surface furthest above the air /);
+  const box = await page.locator('#lpCurve svg').boundingBox();
+  await page.mouse.click(box.x + box.width * ((12 - 6) / 17), box.y + box.height / 2);
+  assert.equal(await page.evaluate(() => atlas.state().hour), 12);
+  // away from its hour a dot's note only says where to go
+  await page.evaluate(() => {
+    const m = atlas.loupe.marks()[2];
+    atlas.loupe.moveTo(m.sx, m.sy);
+  });
+  assert.match((await page.evaluate(() => atlas.loupe.card())).why, /click the dot to go to 22:00/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('stamps: the splash is off at first, says on / off, and turning it on goes to 19:30', async () => {
+  const { page, context, errors } = await openLoupe();
+  const st = page.locator('.blockpanel [data-splash]');
+  assert.equal(await page.evaluate(() => document.body.dataset.splash), '0');
+  assert.equal(await st.getAttribute('aria-pressed'), 'false');
+  await st.click();
+  await page.waitForFunction(() => atlas.state().hour === 19.5);
+  assert.equal(await page.evaluate(() => document.body.dataset.splash), '1');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.blockpanel [data-splash]'), '::after').content), '" · on"');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('retrofit split: the lens shows Before left of the divider and After right of it; the card gives Before -> After', async () => {
+  const { page, context, errors } = await openLoupe('sponge-retrofit');
+  const sat = await page.evaluate(async () => {
+    atlas.loupe.moveTo(innerWidth * 0.75, innerHeight * 0.5);
+    await new Promise((r) => setTimeout(r, 400));
+    const c = document.getElementById('lpCv');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let s = 0;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4 * 7) {
+      s += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+      n++;
+    }
+    return s / n;
+  });
+  assert.ok(sat > 30, `After-side lens saturation ${sat}`);
+  const card = await page.evaluate(() => ({ title: document.getElementById('lpTitle').textContent, ba: document.getElementById('lpBA').textContent }));
+  assert.match(card.title, / · After$/);
+  assert.match(card.ba, /^(Before \d+ → After \d+ °C \([−+]\d+°\)|the same Before and After)$/);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -84,7 +84,7 @@ export function insight(kind, c) {
   }
   if (kind === 'cool') {
     if (c.wet) return 'Wet or green: much of the sun\'s heat goes into evaporating water, not into warming the surface.';
-    if (!c.sunlit) return `In shade: no direct sun, so it stays only ${Math.max(0, Math.round(c.dAir))}° above the air.`;
+    if (!c.sunlit) return Math.round(c.dAir) < 2 ? 'In shade: no direct sun, so it stays at about the air temperature.' : `In shade: no direct sun, so it stays only ${Math.round(c.dAir)}° above the air.`;
     return `It reflects ${pct(c.alpha ?? 0)} of the sunlight, so it absorbs less of it.`;
   }
   if (c.svf < 0.6) return `Only ${pct(c.svf)} open sky above it: much of its night-time radiation hits the walls around it instead of the sky, so the day's heat leaves slowly.`;
@@ -164,14 +164,21 @@ export function findMarks(world, thermal, scene, mats, ok = () => true) {
   return marks;
 }
 
-export const MARK_LABEL = { hot: 'hottest at 15:00', cool: 'coolest at 15:00', slow: 'slowest to cool (22:00)' };
+export const MARK_LABEL = { hot: 'hottest at 15:00', cool: 'coolest at 15:00', slow: 'still furthest above the air at 22:00' };
 
 /** How a reading compares with a pinned one, in words. */
-export function compareLine(now, pin) {
+export function compareLine(now, pin, hour, dAirNow) {
+  const ref = `pin ${pin.n} (${pin.name}${pin.hour != null ? `, ${hhmm(pin.hour)}` : ''}${pin.tag ? ` ${pin.tag}` : ''})`;
+  if (hour != null && pin.hour != null && Math.abs(hour - pin.hour) > 0.01 && dAirNow != null && pin.dAir != null) {
+    // different hours: the air changed too, so compare how far each is above the air
+    const e = dAirNow - pin.dAir;
+    if (Math.abs(e) < SAME_K) return `about as far above the air as ${ref}`;
+    return `${Math.round(Math.abs(e))}° ${e < 0 ? 'less' : 'more'} above the air than ${ref}`;
+  }
   const d = now - pin.ts;
   const k = Math.round(Math.abs(d));
-  if (Math.abs(d) < SAME_K) return `about the same as pin ${pin.n} (${pin.name})`;
-  return `${k}° ${d < 0 ? 'cooler' : 'hotter'} than pin ${pin.n} (${pin.name})`;
+  if (Math.abs(d) < SAME_K) return `about the same as ${ref}`;
+  return `${k}° ${d < 0 ? 'cooler' : 'hotter'} than ${ref}`;
 }
 
 /** Air comparison, in words: "+23° over the air" or "2° below the air". */
@@ -198,7 +205,7 @@ function dialSvg(R) {
     return `<text x="${f1(c + (R - 20) * Math.cos(a))}" y="${f1(c + (R - 20) * Math.sin(a) + 4)}">${h}</text>`;
   }).join('');
   const W = 2 * c;
-  return `<svg class="lp-dial" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" aria-hidden="true">
+  return `<svg class="lp-dial" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" tabindex="0" role="slider" aria-label="time of day (left and right arrow keys)" aria-valuemin="${DIAL_LO}" aria-valuemax="${DIAL_HI}">
     <circle cx="${c}" cy="${c}" r="${R + 12}" fill="#f6efdf" fill-opacity=".88"/>
     <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${INK}" stroke-width="1"/>
     <circle cx="${c}" cy="${c}" r="${R - 9}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width=".6"/>
@@ -253,14 +260,14 @@ export function loupeApp(env) {
   body.insertAdjacentHTML(
     'beforeend',
     `<div id="lpLens" aria-hidden="true"><canvas id="lpCv"></canvas><div id="lpScale"><span id="lpScLo"></span><b id="lpScBar"></b><span id="lpScHi"></span></div></div>
-    <div id="lpFrame" aria-hidden="true"></div>
+    <div id="lpFrame" aria-hidden="true"></div><div id="lpGrip" aria-hidden="true"></div>
     <div id="lpCard" role="status" aria-live="polite"><i class="tack"></i><i class="tack b"></i>
-      <div id="lpTitle" class="t"></div><div id="lpTemp" class="v"></div><div id="lpAir" class="a"></div><div id="lpCmp" class="c"></div><div id="lpWhy" class="w"></div>
+      <div id="lpTitle" class="t"></div><div id="lpTemp" class="v"></div><div id="lpAir" class="a"></div><div id="lpBA" class="ba"></div><div id="lpCurve" class="cv"></div><div id="lpCmp" class="c"></div><div id="lpWhy" class="w"></div>
       <div class="acts"><button type="button" id="lpPin">pin</button><button type="button" id="lpMore">details</button></div></div>
     <div id="lpPins"></div><div id="lpMarks"></div>
     <div id="lpDialBox"><div id="lpDialSvg"></div><div id="lpClock" class="hand"></div>
       <div class="lp-sub">drag or flick the sun<br>heat-wave day</div></div>
-    <div id="lpHelp" class="hand">surface temperatures, not the air · move the lens · click to pin · find the three dots: hottest, coolest, slowest to cool</div>`,
+    <div id="lpHelp" class="hand">surface temperatures, not the air · drag the lens · ← → or the sun: time · pin to compare · the three dots: hottest, coolest, still warm at night</div>`,
   );
   const lensEl = $('lpLens');
   const cv = $('lpCv');
@@ -284,7 +291,7 @@ export function loupeApp(env) {
     return `rgb(${c[0]},${c[1]},${c[2]}) ${(((d - lo) / (hi - lo)) * 100).toFixed(1)}%`;
   }).join(', ')})`;
   $('lpScLo').textContent = `${lo}°`;
-  $('lpScHi').textContent = `+${hi}°+ over air`;
+  $('lpScHi').textContent = `+${hi}° or more over air`;
 
   let lastR = 0;
   const layout = () => {
@@ -297,7 +304,7 @@ export function loupeApp(env) {
 
   const sync = () => {
     body.classList.toggle('loupe', L.on);
-    for (const el of [lensEl, frame, card, dialBox, $('lpPins'), $('lpMarks'), $('lpHelp')]) el.hidden = !L.on;
+    for (const el of [lensEl, frame, card, dialBox, $('lpPins'), $('lpMarks'), $('lpHelp'), $('lpGrip')]) el.hidden = !L.on;
   };
 
   // ---- geometry --------------------------------------------------------------------------
@@ -333,19 +340,37 @@ export function loupeApp(env) {
   };
 
   // ---- reading under the crosshair ------------------------------------------------------
+  /** Which model the reading comes from, when a page has more than one: Before / After, splash on. */
+  const stateTag = (p) => {
+    if (env.retro) return p.view && p.view.id === 'before' ? 'Before' : 'After';
+    if (body.dataset.splash === '1') return 'splash';
+    return '';
+  };
   const readAt = (sx, sy) => {
     const p = env.pick(sx, sy);
     if (!p) return null;
     const d = env.cardData(p);
     const v = p.view;
     const air = v.thermal.air(S.hour);
-    return { p, title: d.title, material: d.material, ts: d.tsNow, dAir: d.tsNow - air, x: p.x ?? (p.B ? (p.B.x0 + p.B.x1) / 2 : p.T.x), y: p.y ?? (p.B ? (p.B.y0 + p.B.y1) / 2 : p.T.y), z: p.B ? p.B.h : 0 };
+    return { p, d, title: d.title, material: d.material, ts: d.tsNow, dAir: d.tsNow - air, tag: env.retro && !(d.compare && d.compare.beforeNow != null) ? 'unchanged' : stateTag(p), x: p.x ?? (p.B ? (p.B.x0 + p.B.x1) / 2 : p.T.x), y: p.y ?? (p.B ? (p.B.y0 + p.B.y1) / 2 : p.T.y), z: p.B ? p.B.h : 0 };
   };
-  const pinTs = (pin) => {
-    const p = env.pick(...toScreen(pin.x, pin.y, pin.z));
-    // the pin's own spot, read again at the current hour (the same pick as when it was placed)
-    if (p) return env.cardData(p).tsNow;
-    return pin.ts;
+
+  // the day curve in the card: surface and air, 6:00 to 23:00, the hour shown marked; a click sets the time
+  const CW = 200;
+  const CH = 38;
+  const cx = (h) => ((h - DIAL_LO) / (DIAL_HI - DIAL_LO)) * CW;
+  const curve = (rd) => {
+    if (!rd.d.tsAt) return '';
+    const hs = [];
+    for (let h = DIAL_LO; h <= DIAL_HI + 1e-9; h += 0.5) hs.push(h);
+    const sv = hs.map((h) => rd.d.tsAt(h));
+    const av = hs.map((h) => rd.d.airAt(h));
+    const lo = Math.min(...sv, ...av) - 1;
+    const hi = Math.max(...sv, ...av) + 1;
+    const cy = (t) => CH - 3 - ((t - lo) / (hi - lo)) * (CH - 6);
+    const path = (vs) => vs.map((t, k) => `${k ? 'L' : 'M'}${f1(cx(hs[k]))} ${f1(cy(t))}`).join('');
+    const h = clamp(S.hour, DIAL_LO, DIAL_HI);
+    return `<svg viewBox="0 0 ${CW} ${CH}" width="${CW}" height="${CH}" aria-hidden="true"><path d="${path(av)}" fill="none" stroke="${INK}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/><path d="${path(sv)}" fill="none" stroke="${RED}" stroke-width="1.5"/><path d="M${f1(cx(h))} 0V${CH}" stroke="${INK}" stroke-width=".8"/><circle cx="${f1(cx(h))}" cy="${f1(cy(rd.d.tsAt(h)))}" r="2.6" fill="${RED}"/></svg><span class="k"><b class="s"></b>surface <b class="a"></b>air · click to set the time</span>`;
   };
 
   const updateCard = () => {
@@ -356,39 +381,64 @@ export function loupeApp(env) {
       return;
     }
     card.classList.remove('off');
-    $('lpTitle').textContent = rd.title;
+    $('lpTitle').textContent = rd.tag && env.retro ? `${rd.title} · ${rd.tag}` : rd.title;
     $('lpTemp').textContent = `${fmt0(rd.ts)} °C surface · ${airLine(rd.dAir)}`;
     $('lpAir').textContent = `air ${fmt0(rd.ts - rd.dAir)} °C at ${hhmm(S.hour)}`;
+    // retrofit: the same surface in the other state, at the hour shown
+    const c = rd.d.compare;
+    $('lpBA').textContent = c && c.beforeNow != null ? `Before ${fmt0(c.beforeNow)} → After ${fmt0(c.afterNow)} °C (${c.afterNow - c.beforeNow < 0 ? '−' : '+'}${Math.abs(Math.round(c.afterNow - c.beforeNow))}°)${Math.round(c.afterNow - c.beforeNow) > 0 ? ' · why: details' : ''}` : env.retro ? 'the same Before and After' : '';
     const last = L.pins[L.pins.length - 1];
-    $('lpCmp').textContent = last ? compareLine(rd.ts, last) : '';
-    $('lpWhy').textContent = L.mark ? markNote(L.mark) : '';
-    $('lpPin').disabled = false;
+    $('lpCmp').textContent = last ? compareLine(rd.ts, last, S.hour, rd.dAir) : '';
+    // a mark's note at its own hour only (else a hint to go there)
+    $('lpWhy').textContent = L.mark ? (Math.abs(S.hour - L.mark.hour) <= 0.5 ? markNote(L.mark) : `${MARK_LABEL[L.mark.kind]}: click the dot to go to ${L.mark.hour}:00`) : '';
+    $('lpCurve').innerHTML = curve(rd);
     // beside the lens, flipped to the left near the right edge
     const w = card.offsetWidth || 230;
     const right = L.x + r + 22 + w < window.innerWidth - 8;
     card.style.left = `${right ? L.x + r + 22 : Math.max(8, L.x - r - 22 - w)}px`;
     card.style.top = `${clamp(L.y - r * 0.85, 8, window.innerHeight - (card.offsetHeight || 110) - 8)}px`;
   };
+  $('lpCurve').addEventListener('click', (e) => {
+    const svg = $('lpCurve').querySelector('svg');
+    if (!svg) return;
+    const b = svg.getBoundingClientRect();
+    const h = DIAL_LO + clamp((e.clientX - b.left) / b.width, 0, 1) * (DIAL_HI - DIAL_LO);
+    setDialHour(h, false);
+  });
 
+  const pinLabel = (pin) => `${pin.n} · ${pin.name} · ${hhmm(pin.hour)}${pin.tag ? ` ${pin.tag}` : ''} · ${fmt0(pin.ts)}°`;
   const placePins = () => {
     $('lpPins').innerHTML = L.pins.map((pin) => {
       const [x, y] = toScreen(pin.x, pin.y, pin.z);
-      return `<button type="button" class="lp-pin" data-pin="${pin.n}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="remove pin ${pin.n}"><i></i><span>${pin.n} · ${pin.name} ${fmt0(pin.ts)}°</span></button>`;
+      // the label turns to the left near the right edge, so it stays on screen
+      const flip = x > window.innerWidth - 190 ? ' l' : '';
+      return `<button type="button" class="lp-pin${flip}" data-pin="${pin.n}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="remove pin ${pin.n}"><i></i><span>${pinLabel(pin)}</span></button>`;
     }).join('');
   };
   const placeMarks = () => {
     $('lpMarks').innerHTML = L.marks.map((m) => {
       const [x, y] = toScreen(m.x, m.y, m.z);
-      return `<i class="lp-mark${L.mark === m ? ' on' : ''}" data-kind="${m.kind}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="${MARK_LABEL[m.kind]}"></i>`;
+      return `<button type="button" class="lp-mark${L.mark === m ? ' on' : ''}" data-kind="${m.kind}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="${MARK_LABEL[m.kind]}" aria-label="${MARK_LABEL[m.kind]}"></button>`;
     }).join('');
   };
+  // a dot: the lens goes there and the sun to the dot's hour
+  $('lpMarks').addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-kind]') : null;
+    if (!b) return;
+    const m = L.marks.find((k) => k.kind === b.dataset.kind);
+    if (!m) return;
+    const [x, y] = reveal(m.x, m.y, m.z);
+    moveTo(x, y);
+    setDialHour(m.hour, false);
+  });
 
+  /** A pin keeps the hour, the state and the value it was placed with: comparisons stay true when the time or a switch changes. */
   const addPin = () => {
     const rd = L.read;
     if (!rd) return null;
     if (L.pins.length >= MAX_PINS) L.pins.shift();
     const n = (L.pins.length ? Math.max(...L.pins.map((p) => p.n)) : 0) + 1;
-    const pin = { n, x: rd.x, y: rd.y, z: rd.z, name: rd.title, ts: rd.ts };
+    const pin = { n, x: rd.x, y: rd.y, z: rd.z, name: rd.title, ts: rd.ts, dAir: rd.dAir, hour: S.hour, tag: rd.tag };
     L.pins.push(pin);
     placePins();
     updateCard();
@@ -411,6 +461,25 @@ export function loupeApp(env) {
     L.y = clamp(y, 0, window.innerHeight);
     L.placed = true;
     L.key = '';
+    L.w = toWorld(L.x, L.y);
+    L.cam = S.cam;
+  };
+  // panning or zooming carries the lens with the map, so it stays on the same spot
+  const follow = () => {
+    if (!L.placed || L.grab || !L.w || L.cam === S.cam) return;
+    L.cam = S.cam;
+    const [x, y] = toScreen(L.w[0], L.w[1], 0);
+    L.x = clamp(x, 0, window.innerWidth);
+    L.y = clamp(y, 0, window.innerHeight);
+  };
+  // bring a world point into the open part of the screen before the lens goes there
+  const reveal = (wx, wy, wz) => {
+    const [x, y] = toScreen(wx, wy, wz);
+    const W = window.innerWidth, H = window.innerHeight, m = 140;
+    if (x > m && y > m && x < W - m - 240 && y < H - m) return [x, y];
+    const a = toWorld(x, y), b = toWorld(W * 0.45, H * 0.45);
+    S.cam = { ...S.cam, cx: clamp(S.cam.cx + a[0] - b[0], 0, 400), cy: clamp(S.cam.cy + a[1] - b[1], 0, 400) };
+    return toScreen(wx, wy, wz);
   };
   const startPos = () => {
     // the hottest mark if it is on screen, else the middle of the page
@@ -422,13 +491,21 @@ export function loupeApp(env) {
     return [window.innerWidth * 0.5, window.innerHeight * 0.48];
   };
 
-  // ---- pointer: called from app.js ------------------------------------------------------
-  const inLens = (e) => Math.hypot(e.clientX - L.x, e.clientY - L.y) <= radius() + 6;
+  // ---- pointer: called from app.js --------------------------------------------------------
+  // The lens is picked up and moved, like a real one: a drag on the glass or the handle carries it,
+  // a click or tap elsewhere on the map sets it down there, a drag elsewhere pans the map.
+  const onHandle = (e) => {
+    const r = radius();
+    const u = (e.clientX - L.x + e.clientY - L.y) / Math.SQRT2; // along the handle (45 deg)
+    const v = (e.clientX - L.x - (e.clientY - L.y)) / Math.SQRT2;
+    return u > r && u < r + 90 && Math.abs(v) < 12;
+  };
+  const inLens = (e) => Math.hypot(e.clientX - L.x, e.clientY - L.y) <= radius() + 6 || onHandle(e);
   const down = (e) => {
-    if (!L.on) return false;
-    // a touch or pen on the lens moves the lens, not the map
-    if (e.pointerType !== 'mouse' && inLens(e)) {
+    if (!L.on || !L.placed) return false;
+    if (inLens(e)) {
       L.grab = { dx: L.x - e.clientX, dy: L.y - e.clientY, x: e.clientX, y: e.clientY };
+      body.classList.add('lp-grab');
       return true;
     }
     return false;
@@ -439,27 +516,36 @@ export function loupeApp(env) {
       moveTo(e.clientX + L.grab.dx, e.clientY + L.grab.dy);
       return true;
     }
-    // the lens follows the mouse once it is placed (a browser may send a stray move to 0, 0 while the page loads)
-    if (e.pointerType === 'mouse' && L.placed) moveTo(e.clientX, e.clientY);
+    canvas.style.cursor = L.placed && inLens(e) ? 'grab' : '';
     return false;
   };
   const up = (e) => {
     if (L.grab) {
-      // a tap on the lens (no drag) centres it there
+      // a click on the lens (no drag) centres it there
       if (Math.hypot(e.clientX - L.grab.x, e.clientY - L.grab.y) < 5) moveTo(e.clientX, e.clientY);
       L.grab = null;
+      body.classList.remove('lp-grab');
       return true;
     }
     return false;
   };
-  /** A click or tap on the map: a mouse pins the spot under the lens; a tap moves the lens there. */
-  const tap = (e) => {
-    if (e.pointerType === 'mouse') {
-      moveTo(e.clientX, e.clientY);
-      L.read = readAt(L.x, L.y);
-      addPin();
-    } else moveTo(e.clientX, e.clientY);
-  };
+  // the glass and the handle take the pointer themselves, so a pin or a dot under the lens never blocks a grab
+  for (const el of [lensEl, $('lpGrip')]) {
+    el.addEventListener('pointerdown', (e) => {
+      if (!L.on || !L.placed) return;
+      e.preventDefault();
+      L.grab = { dx: L.x - e.clientX, dy: L.y - e.clientY, x: e.clientX, y: e.clientY };
+      body.classList.add('lp-grab');
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (L.grab) moveTo(e.clientX + L.grab.dx, e.clientY + L.grab.dy);
+    });
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+  /** A click or tap on the map away from the lens: the lens goes there. */
+  const tap = (e) => moveTo(e.clientX, e.clientY);
 
   // ---- dial --------------------------------------------------------------------------------
   const D = { drag: false, v: 0, last: null, glide: false };
@@ -480,7 +566,12 @@ export function loupeApp(env) {
     const big = h - DIAL_LO > 12 ? 1 : 0;
     arc.setAttribute('d', h > DIAL_LO ? `M${f1(c + DIAL_R * Math.cos(a0))} ${f1(c + DIAL_R * Math.sin(a0))}A${DIAL_R} ${DIAL_R} 0 ${big} 1 ${f1(c + DIAL_R * Math.cos(a))} ${f1(c + DIAL_R * Math.sin(a))}` : '');
     $('lpClock').textContent = hhmm(S.hour);
+    const svg = dialBox.querySelector('svg');
+    svg.setAttribute('aria-valuenow', String(S.hour));
+    svg.setAttribute('aria-valuetext', hhmm(S.hour));
   };
+  /** One step of the time (keyboard): a quarter hour, kept on the dial. */
+  const stepHour = (d) => setDialHour(clamp(Math.round((S.hour + d) * 4) / 4, DIAL_LO, DIAL_HI), false);
   const setDialHour = (h, scrub) => {
     env.setHour(scrub ? h : Math.round(h * 4) / 4, scrub);
     syncDial();
@@ -554,8 +645,33 @@ export function loupeApp(env) {
     sctx.globalAlpha = 1;
     sctx.fillStyle = PAPER;
     sctx.fillRect(0, 0, sw, sw);
-    R.drawTiles(sctx, 'thermal', camL, hq, sw, sw, 1);
-    if (S.people !== false) R.drawPeople(sctx, S.frame, camL, hq, sw, sw, 1, 1);
+    // every view on screen under the lens (retrofit split: Before left of the divider, After right),
+    // each drawn whole (the split's own clip would leave the far side blank) and cut at the divider
+    const x0 = L.x * dpr - sw / 2; // device x of the scratch's left edge
+    for (const { v: pv, clip } of env.views()) {
+      if (clip && (clip[1] <= x0 || clip[0] >= x0 + sw)) continue;
+      const pr = pv.R;
+      const keep = pr.clip;
+      pr.clip = null;
+      sctx.save();
+      if (clip) {
+        sctx.beginPath();
+        sctx.rect(clip[0] - x0, 0, clip[1] - clip[0], sw);
+        sctx.clip();
+      }
+      pr.drawTiles(sctx, 'thermal', camL, hq, sw, sw, 1);
+      if (S.people !== false) pr.drawPeople(sctx, S.frame, camL, hq, sw, sw, 1, 1);
+      sctx.restore();
+      pr.clip = keep;
+    }
+    // the divider runs through the lens too
+    for (const { clip } of env.views()) {
+      if (!clip || clip[0] <= 0) continue;
+      const dx = clip[0] - x0;
+      if (dx <= 0 || dx >= sw) continue;
+      sctx.fillStyle = INK;
+      sctx.fillRect(Math.round(dx - dpr), 0, Math.max(2, Math.round(2 * dpr)), sw);
+    }
     // magnify, then shift thin bands sideways by the surface-minus-air difference under them
     cx2.setTransform(1, 0, 0, 1, 0, 0);
     cx2.clearRect(0, 0, D2, D2);
@@ -611,6 +727,9 @@ export function loupeApp(env) {
     } else wisps.length = 0;
     lensEl.style.transform = `translate(${(L.x - r).toFixed(1)}px, ${(L.y - r).toFixed(1)}px)`;
     frame.style.transform = `translate(${(L.x - r - 4).toFixed(1)}px, ${(L.y - r - 4).toFixed(1)}px)`;
+    // the handle's grab area: a band along it, at 45 degrees from the rim
+    const g = r + 8;
+    $('lpGrip').style.transform = `translate(${(L.x + g / Math.SQRT2).toFixed(1)}px, ${(L.y + g / Math.SQRT2 - 11).toFixed(1)}px) rotate(45deg)`;
   };
 
   const tick = () => {
@@ -634,6 +753,7 @@ export function loupeApp(env) {
       const [x, y] = startPos();
       moveTo(x, y);
     }
+    follow();
     drawLens(dt);
     const key = `${L.x}|${L.y}|${S.hour}|${S.cam.z}|${S.cam.cx}|${S.cam.cy}|${L.marks.length}`;
     if (key !== L.key) {
@@ -647,13 +767,22 @@ export function loupeApp(env) {
         if (Math.hypot(x - L.x, y - L.y) <= NEAR_MARK && L.read && cellAt(view(), L.read.p.x ?? -1, L.read.p.y ?? -1) === m.i) L.mark = m;
         else if (Math.hypot(x - L.x, y - L.y) <= NEAR_MARK && L.read && L.read.p.B && view().world.bld[m.i] === L.read.p.B.index) L.mark = m;
       }
-      for (const p of L.pins) p.ts = pinTs(p);
       placePins();
       placeMarks();
       updateCard();
       syncDial();
     }
   };
+
+  // block switches in the loupe: "Cards" reads "Read more" (switch and card no longer share a heading);
+  // turning the hutong splash on goes to 19:30, when its effect shows
+  if (L.on) for (const h of root.querySelectorAll('.blockpanel .measures > .hand')) if (h.textContent.trim() === 'Cards') h.textContent = 'Read more';
+  body.addEventListener('click', (e) => {
+    if (!L.on || !e.target.closest || !e.target.closest('.blockpanel [data-splash]')) return;
+    setTimeout(() => {
+      if (body.dataset.splash === '1') setDialHour(19.5, false);
+    }, 0);
+  });
 
   sync();
   syncDial();
@@ -663,6 +792,7 @@ export function loupeApp(env) {
     up,
     tap,
     frame: tick,
+    stepHour,
     syncDial,
     api: {
       on: () => L.on,

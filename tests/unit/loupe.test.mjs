@@ -39,6 +39,11 @@ test('readout wording', () => {
   assert.equal(compareLine(34.2, pin), '24° cooler than pin 1 (courtyard paving)');
   assert.equal(compareLine(62.4, pin), '4° hotter than pin 1 (courtyard paving)');
   assert.equal(compareLine(60.4, pin), 'about the same as pin 1 (courtyard paving)');
+  // at another hour the air has changed too: compare how far each is above the air
+  const p15 = { ...pin, hour: 15, dAir: 25 };
+  assert.equal(compareLine(40, p15, 19.5, 6), '19° less above the air than pin 1 (courtyard paving, 15:00)');
+  assert.equal(compareLine(60, p15, 16, 24), 'about as far above the air as pin 1 (courtyard paving, 15:00)');
+  assert.equal(compareLine(50, p15, 15, 15), '8° cooler than pin 1 (courtyard paving, 15:00)');
   assert.match(insight('hot', { alpha: 0.12, sunlit: true }), /reflects only 12%/);
   assert.match(insight('cool', { wet: false, sunlit: false, dAir: 5.6 }), /^In shade: .* only 6° above the air/);
   assert.match(insight('slow', { svf: 0.35 }), /35% open sky .* leaves slowly/);

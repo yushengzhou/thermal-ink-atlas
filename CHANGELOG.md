@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 - `npm run check:links`: checks that every relative link and image in the README, CHANGELOG, `docs/*.md`, `index.html` and `references.html` resolves to a tracked file, and that the release-asset URLs answer (`--offline` skips the network); the offline part also runs as a unit test (#41).
 
 ### Changed
+- Loupe handling, after a hands-on review on desktop and phone: the lens moves only when its glass or handle is dragged or the map is clicked (it no longer follows the pointer, so the card and the dial can be used); dragging elsewhere pans. ← → step the time by a quarter hour and the dial is a keyboard slider. The card has a day curve of the surface and the air (click to set the time) and, on the retrofit block, "Before → After" with the difference. Pins keep their hour, state and value; comparisons name the pin's hour, and at another hour they compare how far each surface is above the air. The lens moves with the map when it is panned. Clicking a mark brings it on screen if needed. Clicking a mark goes to its spot and hour; its note shows only near that hour. Stamps say on or off; the hutong splash starts off in the loupe and turning it on goes to 19:30. "Cards" reads "Read more"; the block panel scrolls instead of running off screen; the heat card opens above the lens; on a phone the lens sits above its card and pin labels stay on screen.
+
 - In the loupe the blocks' own switches are drawn as vermilion ink stamps beside the dial.
 - The author badge is a small vermilion seal around the avatar with a serif label, on every page of this site, instead of a pill.
 - Built pages are compacted at build time (`scripts/minify.mjs`): comments, indentation and blank lines are stripped from the inlined code and the inline CSS is compacted; literals, line breaks between statements and identifiers are unchanged, so every page draws the same pixels, notes and probe values. Pages are 23–25% smaller (243–327 KB instead of 323–426 KB) and the shared core is 235–239 KB instead of 313–317 KB, about 81 KB under the unchanged 320,000-byte budget, which is now measured on the compacted pages. `npm run build -- --readable` writes the uncompacted pages for debugging. `npm run build` now writes `docs/sources.md` and `references.html` first, so build flags reach the page build (#42).
@@ -25,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 - The promo film `media/thermal-ink-atlas.mp4` (13.9 MB) and the 75 review screenshots in `docs/media/` (about 13 MB) are no longer tracked in git; both are in `.gitignore`. `npm run film` and `npm run screens` still write them locally. The README (English and Chinese) links the film to its v1.0.0 release asset. Older copies stay in the git history (#41).
 
 ### Fixed
+- In the retrofit block's Split view the lens was blank on the After side; it now shows Before left of the divider and After right of it.
 - `npm run screens` runs to the end again: it unfolds the folded panels before clicking a card or a glossary term (#41).
 
 ## [1.0.0] - 2026-11-28
