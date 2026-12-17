@@ -27,6 +27,8 @@ export async function open(browser, query = '', opts = {}) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
+  // the heat globe is the default view; checks written for the plain map open it with globe=0
+  if (!/(^|&)globe=/.test(query)) query = query ? `${query}&globe=0` : 'globe=0';
   await page.goto(PAGE + (query ? `?${query}` : ''));
   await page.waitForFunction(() => window.atlas && window.atlas.ready, null, { timeout: 30000 });
   return { page, context, requests, errors };

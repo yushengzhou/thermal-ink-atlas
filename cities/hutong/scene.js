@@ -193,4 +193,6 @@ export const SCENE = {
     { at: [239, 132.5, 9], dx: 60, dy: -110, key: 'tree' },
   ],
   startCam: { z: 2, cx: 205, cy: 205 },
+  // heat globe: about 4 x 4 courtyards round the middle lanes
+  globe: { side: 95 },
 };

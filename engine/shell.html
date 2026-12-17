@@ -92,6 +92,54 @@
 /* phones: the bar wraps to the width, panels and the legend shrink, the cartouche gives way */
   @media (max-width:700px){#bar{left:6px;right:6px;bottom:6px;transform:none;flex-wrap:wrap;gap:6px 10px;padding:6px 8px;justify-content:center}#bar input[type=range]{width:100%;flex-basis:100%}#hourLabel{min-width:0}#keys{display:none}#cartouche{left:6px;top:6px;right:6px;max-width:none;padding:6px 10px}#cartouche h1{font-size:16px}#cartouche p.plain,#cartouche details.site{display:none}.blockpanel{left:6px;bottom:auto;top:92px;width:auto;max-width:calc(100vw - 12px);max-height:50vh;overflow:auto;box-sizing:border-box}#legend{right:6px;top:auto;bottom:118px;width:190px;padding:5px 8px;cursor:pointer}#legend .cap,#legend i,#legendTicks .m,#legend:not(.open) :is(.hand,.lx,.lw){display:none}#legend:not(.open) #legendAir:after{content:' ▸'}#legendTicks :last-child{transform:translateX(-100%)}#card{left:6px !important;right:6px;width:auto;top:92px !important;max-height:calc(100vh - 210px)}#terms{right:6px;left:6px;width:auto;bottom:118px}#inkHint{top:92px;font-size:13px}}
   #card .x { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 18px; cursor: pointer; color: #2b2621; }
+
+  /* ---- heat globe (globe.js): the block under a glass dome on a small walnut base ---- */
+  #gSky, #gSlab, #gFx, #gGlass, #gBase, #gDrawer, #gReturn { display: none; }
+  body.globe { background: radial-gradient(ellipse at 50% 42%, #efe6d3 0%, #d9ccb3 62%, #b9a88b 100%); }
+  body.globe #atlas { position: relative; z-index: 1; cursor: grab; }
+  body.globe #gSky { display: block; position: fixed; z-index: 0; border-radius: 50%;
+    background: radial-gradient(circle at 42% 34%, #fbf7ee 0%, #f3ecdd 55%, #e7dcc6 100%); box-shadow: 0 18px 40px rgba(43,38,33,.25); }
+  body.globe #gSlab { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #gSlab .l { fill: #8a7356; stroke: #2b2621; stroke-width: 1; } #gSlab .r { fill: #6f5b43; stroke: #2b2621; stroke-width: 1; }
+  body.globe #gFx { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
+  body.globe #gGlass { display: block; position: fixed; z-index: 3; pointer-events: none; overflow: visible; }
+  body.globe #gBase { display: block; position: fixed; z-index: 4; font-size: var(--fs, 13px); }
+  .g-collar { height: 10px; margin: 0 4%; background: linear-gradient(#d8b66a, #9c7a35 60%, #6d5322); border-radius: 50% / 100%; box-shadow: 0 1px 0 #2b2621; }
+  .g-wood { position: relative; min-height: var(--bh, 120px); box-sizing: border-box; padding: .6em 1em .7em; color: #f6efdf;
+    background: linear-gradient(180deg, #6b4a31 0%, #4e3322 55%, #3a2618 100%); border-radius: 6px 6px 14px 14px / 6px 6px 24px 24px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 10px 22px rgba(43,38,33,.35); text-align: center; }
+  .g-plate { display: inline-block; padding: .2em .9em; margin-bottom: .5em; color: #2b2621; font-size: .95em;
+    background: linear-gradient(#f1d58e, #c9a050 55%, #a57f34); border: 1px solid #5b441c; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+  .g-plate b { font-weight: normal; font-variant-numeric: tabular-nums; }
+  .g-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45em .7em; }
+  .g-main { gap: .6em 1.4em; margin-bottom: .55em; }
+  .g-small { font-size: .85em; opacity: .9; }
+  .g-thermo em { font-style: normal; font-size: .85em; color: #f3c9a8; }
+  .g-fine .g-red { color: #b8432a; }
+  #gBase button { font: inherit; font-size: .9em; color: inherit; cursor: pointer; }
+  .g-knob { font-size: 1.3em !important; padding: .4em 1.7em; border-radius: 999px; border: 1px solid #2b2621; color: #2b2621 !important; font-weight: bold;
+    background: radial-gradient(circle at 40% 30%, #fff3cf, #d9b45f 60%, #a57f34); box-shadow: 0 2px 0 #2b2621; }
+  .g-knob:active { transform: translateY(2px); box-shadow: none; }
+  .g-sw { display: inline-flex; align-items: center; gap: .35em; padding: .2em .6em; background: rgba(0,0,0,.18); border: 1px solid rgba(246,239,223,.35); border-radius: 4px; }
+  .g-sw i { width: .75em; height: .75em; border-radius: 50%; background: #3a2618; box-shadow: inset 0 0 0 1px rgba(246,239,223,.5); }
+  .g-sw[aria-pressed="true"] i { background: #e2633f; box-shadow: 0 0 6px #e2633f; }
+  .g-thermo { display: inline-flex; align-items: center; gap: .35em; font-variant-numeric: tabular-nums; }
+  .g-thermo { text-align: left; line-height: 1.2; } .g-thermo b { font-size: 1.3em; } .g-thermo small { opacity: .75; font-size: .8em; }
+  .g-tube { position: relative; display: inline-block; width: .45em; height: 2em; border: 1px solid #f6efdf; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,.15); }
+  .g-tube i { position: absolute; left: 0; right: 0; bottom: 0; background: #e2633f; transition: height .25s; }
+  .g-drawer { background: none !important; border: none; text-decoration: underline; opacity: .85; }
+  .g-fine { margin: .5em 0 0; font-size: .9em; text-align: center; color: #4b3f33; }
+  body.globe #gDrawer:not([hidden]) { display: block; position: fixed; z-index: 6; right: 16px; top: 52px; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 68px); overflow: auto;
+    box-sizing: border-box; padding: 12px 14px; background: #fbf7ee; border: 1.5px solid #2b2621; border-radius: 4px 10px 5px 9px; box-shadow: 3px 4px 0 rgba(43,38,33,.2); font-size: 13px; }
+  #gDrawer .g-src button { font: inherit; border: none; background: none; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; }
+  #gDrawer .blockpanel { position: static !important; width: auto !important; max-height: none !important; margin-top: 8px; }
+  #gReturn:not([hidden]) { display: block; position: fixed; z-index: 6; left: 50%; top: 14px; transform: translateX(-50%); font: 13px/1 inherit; font-family: inherit;
+    padding: 6px 14px; border: 1.5px solid #2b2621; border-radius: 6px 3px 8px 3px; background: #fbf7ee; cursor: pointer; }
+  body.globe #bar, body.globe #inkHint, body.globe #cartouche .plain, body.globe #cartouche details, body.globe > .blockpanel { display: none; }
+  body.globe #cartouche { z-index: 5; background: none; border: none; box-shadow: none; }
+  body.globe #legend { z-index: 5; }
+  body.globe #card, body.globe #terms, body.globe #fn { z-index: 7; }
+  @media (max-width: 640px) { body.globe #cartouche { left: 8px; top: 6px; padding: 4px 8px; } body.globe #cartouche h1 { font-size: 16px; } body.globe #legend { display: none; } }
 </style>
 </head>
 <body>

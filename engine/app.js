@@ -38,6 +38,7 @@ import { isDesert, desertSetup } from './desert.js';
 import { dsApp } from './dsui.js';
 import { isMarket, marketSetup } from './market.js';
 import { nmApp } from './nmui.js';
+import { globeApp } from './globe.js';
 
 const ZOOMS = [1.25, 1.75, 2.5, 3, 4, 5.5, 7.5];
 const FADE = 60; // thermal cross-fade, frames (~1 s)
@@ -266,6 +267,9 @@ export function boot(scene, root = document) {
     // waterfront only: wind lines, air overlay, wind speed preset
     ...(wfMode ? wfQ : {}),
   };
+  // the heat globe (default): the block under glass; ?globe=0 opens the plain map
+  S.globe = q.get('globe') !== '0';
+  let gb = null;
   if (q.get('ui') === '0') root.body.classList.add('noui');
   if (q.has('hour')) S.hour = Math.round(clamp(parseFloat(q.get('hour')) || 0, 0, 23.75) / 0.25) * 0.25;
   if (q.has('thermal')) S.thermal = true;
@@ -530,6 +534,7 @@ export function boot(scene, root = document) {
     $('legendAir').textContent = `0 = the air at ${hhmm(S.hour)}, ${fmt(thermal.air(S.hour))} °C`;
     root.body.classList.toggle('thermal', S.thermal);
     heatBtn.setAttribute('aria-pressed', String(!!S.thermal));
+    if (gb) gb.syncHeat();
   };
   // legend: ΔT bar in two halves
   const [dLo, dHi] = [DT_STOPS[0][0], DT_STOPS.at(-1)[0]];
@@ -870,6 +875,7 @@ export function boot(scene, root = document) {
     S.since = S.frame - Math.round((S.thermal ? m : 1 - m) * FADE);
     syncUi();
   };
+  gb = globeApp({ scene, world, root, canvas, S, R, views: () => onScreen(), draw: () => draw(), setHour: (h, s) => setHour(h, s), toggleThermal, syncUi: () => syncUi(), hideCard: () => hideCard() });
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT' && e.key !== 't' && e.key !== 'T') return;
     const k = e.key;
@@ -893,6 +899,7 @@ export function boot(scene, root = document) {
       else if (!terms.hidden) toggleTerms(false);
       else hideCard();
     }
+    else if (S.globe && (k === '+' || k === '=' || k === '-' || k === '_' || k.startsWith('Arrow'))) return;
     else if (k === '+' || k === '=') zoomBy(1);
     else if (k === '-' || k === '_') zoomBy(-1);
     else if (k.startsWith('Arrow')) {
@@ -912,6 +919,7 @@ export function boot(scene, root = document) {
   };
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (S.globe) return;
     zoomBy(e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
 
@@ -941,7 +949,7 @@ export function boot(scene, root = document) {
       setSplit((e.clientX * R.dpr) / canvas.width);
       return;
     }
-    if (!drag.moved) return;
+    if (!drag.moved || S.globe) return;
     const a = -dx / drag.cam.z / ISO_C;
     const b = -dy / drag.cam.z / ISO_S;
     S.cam = { ...drag.cam, cx: clamp(drag.cam.cx + (a + b) / 2, 0, 400), cy: clamp(drag.cam.cy + (b - a) / 2, 0, 400) };
@@ -1385,6 +1393,7 @@ export function boot(scene, root = document) {
       S.frame++;
       draw();
     } else if (dirty || S.scrub) draw();
+    if (gb) gb.frame();
     if (!S.scrub) idle.kick();
     requestAnimationFrame(loop);
   };
@@ -1643,6 +1652,8 @@ export function boot(scene, root = document) {
     village: vgMode ? blk.api : null,
     desert: dsMode ? blk.api : null,
     market: nmMode ? blk.api : null,
+    /** Heat globe: shake, its state and the numbers behind it (globe.js globeApp). */
+    globe: gb ? gb.api : null,
     retro: retro
       ? {
         state: () => ({ state: S.state, split: S.split, swap: S.swap, d: S.d, aged: S.aged }),

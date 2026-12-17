@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [Sem
 ## [Unreleased]
 
 ### Added
+- Heat globe, the default view of all 12 blocks (`engine/globe.js`): a piece of each block (130 m; block 5 about 4 × 4 courtyards) under a glass dome on a small walnut base. At rest each surface shows its 24-hour mean; a shake (button, quick drag or phone) jumps to the hour when the piece's ground is hottest (a red wash of each surface's excess over its own mean; ink shimmer where the surface is hotter than the air), then replays the model's own cooling, 6 hours in 24 s; at the end the base says how much of the ground is still warmer than the air. Thermometer with the change from its usual, clock, sound (off by default) and **whole block**, which returns the full map with its time slider (`?globe=0`). No model value changes. Tests: `tests/unit/globe.test.mjs`, `tests/e2e/globe.test.mjs`; the other e2e checks open the plain map.
 - `npm run check:links`: checks that every relative link and image in the README, CHANGELOG, `docs/*.md`, `index.html` and `references.html` resolves to a tracked file, and that the release-asset URLs answer (`--offline` skips the network); the offline part also runs as a unit test (#41).
 
 ### Changed

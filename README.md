@@ -27,6 +27,16 @@ published measurements; they are not measured.
   (for example `cities/asphalt-park/index.html`). Each block is one file of under 500 KB
   that needs no internet and no install.
 
+## The heat globe
+
+Each block opens as a piece of the street under a glass dome. At rest every surface shows its
+24-hour average temperature. **Shake** (the button, a quick drag, or your phone) jumps to the
+block's hottest hour: the air shimmers over hot ground and a red wash shows how much hotter each
+surface is than its own average; the shimmer marks ground hotter than the air. Then the model's own
+afternoon runs on, 6 hours in 24 s: the red goes as surfaces fall back to their average, but much of
+the ground is still warmer than the air at the end. Shaking shows the heat; it changes no number.
+**whole block** opens the full block with the time slider (`?globe=0` opens it directly).
+
 ## Keys and buttons
 
 Every key also has a button on the page.
@@ -240,6 +250,13 @@ MIT, see [`LICENSE`](LICENSE).
 - **在线：** <https://yushengzhou.github.io/thermal-ink-atlas/>，选一个街区即可。
 - **离线：** 下载本仓库，双击任意 `cities/<街区>/index.html`（例如 `cities/asphalt-park/index.html`）。
   每个街区都是一个不到 500 KB 的独立文件，无需联网，也无需安装。
+
+## 热景球
+
+每个街区打开时是玻璃罩里的一小块街道。静止时每块地面显示它的全天平均温度。**摇一摇**（按钮、快速拖动或摇手机）
+跳到这个街区地面最热的时刻：红色表示每块地面比自己的平均温度高多少，墨线扭动表示地面比空气热。随后模型自己的下午
+继续往下走（6 小时压缩成 24 秒），回到平均温度的地面红色消退，但到最后很多地面仍比空气热。摇晃只是让你看见热，不改变任何数字。
+**whole block** 打开整个街区和时间滑块（也可以直接用 `?globe=0`）。
 
 ## 按键与按钮
 
