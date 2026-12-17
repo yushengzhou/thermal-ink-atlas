@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="yushengzhou">
 <title>Thermal-Ink Atlas · Urban village and informal edge</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdd;color:#2b2621;font:14px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}#atlas{display:block;cursor:grab;touch-action:none}#atlas:active{cursor:grabbing}.hand{font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}#cartouche{position:fixed;left:18px;top:14px;padding:10px 16px 9px;background:rgba(246,240,226,.9);border:1.5px solid #2b2621;border-radius:3px 9px 4px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.18);max-width:360px}#cartouche h1{margin:0;font-size:20px;letter-spacing:.02em}#cartouche p{margin:2px 0 0;font-size:13px;opacity:.8}#bar{position:fixed;left:calc(50% + 116px);bottom:16px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 16px;background:rgba(246,240,226,.92);border:1.5px solid #2b2621;border-radius:8px 3px 9px 4px}#bar input[type=range]{width:min(30vw,320px);accent-color:#9a4a33}#hourLabel{min-width:150px;font-variant-numeric:tabular-nums}#bar button{white-space:nowrap}#keys{font-size:12px;opacity:.75}#bar button,#termsBtn{font:12px/1 inherit;font-family:inherit;padding:3px 8px;border:1px solid #2b2621;border-radius:4px 7px 3px 6px;background:#fbf7ee;cursor:pointer;color:#2b2621}#bar button[aria-pressed="true"]{background:#2b2621;color:#fbf7ee}#inkHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:6px 14px;background:rgba(246,240,226,.92);border:1px solid #2b2621;border-radius:6px 3px 8px 3px;font-size:14px}kbd{font:12px/1 ui-monospace,Menlo,monospace;border:1px solid #2b2621;border-radius:3px;padding:1px 4px;background:#fbf7ee}#legend{position:fixed;right:18px;top:18px;width:260px;padding:8px 12px;background:rgba(246,240,226,.92);border:1.5px solid #2b2621;border-radius:6px 3px 8px 3px;transition:opacity .6s;opacity:0}#legendBar{height:12px;border:1px solid #2b2621;margin:4px 0 2px}#legend .ends{display:flex;justify-content:space-between;font-size:12px;white-space:nowrap}#legend .cap{font-size:11px;opacity:.7;margin-top:2px}#legend .vs,#legend .lw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;font-size:11px}#scaleBtn{font:11px/1.3 serif;font-family:inherit;white-space:nowrap;padding:1px 6px;border:1px solid #2b2621;border-radius:3px 6px 3px 5px;background:#fbf7ee;color:#2b2621;cursor:pointer}#legendTicks{position:relative;height:14px;font-size:11px}#legendTicks span{position:absolute;transform:translateX(-50%);white-space:nowrap}#legend .lx{font-size:11px;opacity:.75}#legend i{font-style:normal}.wl{display:inline-block;width:14px;height:9px;margin-right:4px;border:1px solid;background:repeating-linear-gradient(135deg,#a0a0a0 0 3px,#6e6e6e 0 4px)}[data-glass] .lw:after{content:'glass façades: calculated';flex-basis:100%}#legend.abs #legendTicks,#legend.abs .vs,#legend.abs #legendAir,#legend.abs .lx,#legend:not(.abs) .ends{display:none}#card{display:none;position:fixed;z-index:5;width:350px;max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;padding:12px 14px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:4px 10px 5px 9px;box-shadow:3px 4px 0 rgba(43,38,33,.2);font-size:13px}#card h3{margin:0 0 2px;font-size:17px}#card .mat{opacity:.75;margin-bottom:6px}#card table{width:100%;border-collapse:collapse}#card td{padding:2px 0;vertical-align:top}#card td:last-child{text-align:right;font-variant-numeric:tabular-nums}#card tr.t td{font-weight:bold;color:#8a2f22}#card .unv{display:inline-block;margin-left:4px;padding:0 4px;font-size:10px;border:1px dashed #8a2f22;color:#8a2f22;border-radius:3px}#card .basis{display:inline-block;margin-left:4px;padding:0 4px;font-size:10px;border:1px solid #6d6355;color:#4b443b;border-radius:3px}#card .caveat{margin:4px 0;padding:4px 6px;font-size:12px;background:#f3e3d6;border-left:3px solid #8a2f22}#card .note{margin:8px 0 4px;font-style:italic}#card .src{margin:4px 0 0;font-size:11px;opacity:.75}.noui #cartouche,.noui #bar,.noui #legend,.noui #terms,.noui #inkHint{display:none}#cartouche .sim{font-size:12px;opacity:.7;letter-spacing:.02em}#cartouche h1 a{color:inherit;text-decoration:none}#cartouche a.back{color:inherit}#cartouche details.site{margin-top:3px}#cartouche details.site summary{cursor:pointer;font-size:12px;opacity:.75}.gl{border-bottom:1px dotted currentColor;cursor:help}.gl:focus-visible{outline:1.5px dashed #8a2f22;outline-offset:2px}#terms{position:fixed;right:18px;bottom:74px;width:250px;max-height:50vh;overflow:auto;padding:8px 12px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:6px 3px 8px 3px;box-shadow:2px 3px 0 rgba(43,38,33,.18);font-size:13px}#terms ul{margin:4px 0 0;padding-left:16px}#terms li{margin:2px 0}#terms .refs{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #6d6355;font-size:11.5px;opacity:.8}#fn{position:fixed;z-index:10;width:270px;padding:9px 12px 8px;background:#fffaf0;border:1.5px solid #2b2621;border-radius:3px 9px 4px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.22);font-size:12.5px;line-height:1.4}#fn b{display:block;font-size:13.5px;margin-bottom:2px}#fn p{margin:3px 0}#fn .rng{opacity:.8}#fn .why{font-style:italic} .blockpanel{position:fixed;left:18px;bottom:16px;width:212px;padding:8px 10px 9px;background:rgba(246,240,226,.93);border:1.5px solid #2b2621;border-radius:4px 9px 5px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.18);font-size:13px}.blockpanel .seg,:is(#retro,#glass) .row{display:flex;align-items:center;gap:4px;margin:0 0 6px;flex-wrap:wrap}.blockpanel button{font:12.5px/1.2 inherit;font-family:inherit;padding:3px 8px;border:1px solid #2b2621;background:#fbf7ee;color:#2b2621;border-radius:4px 7px 3px 6px;cursor:pointer}.blockpanel button[aria-pressed="true"]{background:#2b2621;color:#fbf7ee}:is(#retro,#glass) input[type=range]{width:96px;accent-color:#3f6e6a}:is(#retro,#glass) #rainLabel{font-size:12px;flex-basis:100%}.blockpanel .measures{display:flex;flex-wrap:wrap;gap:4px;border-top:1px dashed #6d6355;padding-top:6px}.blockpanel .measures .hand{flex-basis:100%}.blockpanel .measures button{font-size:12px;padding:2px 6px}:is(#retro,#glass,#wind,#parking) .measures button.warn{border-color:#8a2f22;color:#8a2f22}#terms .refs a{color:#8a2f22}#card table.cmp td{text-align:right}#card table.cmp td + td{padding-left:7px}#card table.cmp td:first-child,#card table.cmp td.sub{text-align:left}#card .sub{font-size:11.5px;opacity:.8;font-weight:normal}#card .lit{margin:4px 0;font-size:12px}.noui .blockpanel{display:none}#card .lead{margin:4px 0 8px;font-size:14px}#card details.expert{margin-top:8px;border-top:1px dashed #6d6355;padding-top:4px}#card details.expert summary,.blockpanel summary{cursor:pointer;font-size:12px;opacity:.85}.blockpanel summary{font-size:13px;margin-bottom:4px;opacity:1} @media (max-width:700px){#bar{left:6px;right:6px;bottom:6px;transform:none;flex-wrap:wrap;gap:6px 10px;padding:6px 8px;justify-content:center}#bar input[type=range]{width:100%;flex-basis:100%}#hourLabel{min-width:0}#keys{display:none}#cartouche{left:6px;top:6px;right:6px;max-width:none;padding:6px 10px}#cartouche h1{font-size:16px}#cartouche p.plain,#cartouche details.site{display:none}.blockpanel{left:6px;bottom:auto;top:92px;width:auto;max-width:calc(100vw - 12px);max-height:50vh;overflow:auto;box-sizing:border-box}#legend{right:6px;top:auto;bottom:118px;width:190px;padding:5px 8px;cursor:pointer}#legend .cap,#legend i,#legendTicks .m,#legend:not(.open) :is(.hand,.lx,.lw){display:none}#legend:not(.open) #legendAir:after{content:' ▸'}#legendTicks :last-child{transform:translateX(-100%)}#card{left:6px !important;right:6px;width:auto;top:92px !important;max-height:calc(100vh - 210px)}#terms{right:6px;left:6px;width:auto;bottom:118px}#inkHint{top:92px;font-size:13px}}#card .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;cursor:pointer;color:#2b2621}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f3ecdd;color:#2b2621;font:14px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}#atlas{display:block;cursor:grab;touch-action:none}#atlas:active{cursor:grabbing}.hand{font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}#cartouche{position:fixed;left:18px;top:14px;padding:10px 16px 9px;background:rgba(246,240,226,.9);border:1.5px solid #2b2621;border-radius:3px 9px 4px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.18);max-width:360px}#cartouche h1{margin:0;font-size:20px;letter-spacing:.02em}#cartouche p{margin:2px 0 0;font-size:13px;opacity:.8}#bar{position:fixed;left:calc(50% + 116px);bottom:16px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 16px;background:rgba(246,240,226,.92);border:1.5px solid #2b2621;border-radius:8px 3px 9px 4px}#bar input[type=range]{width:min(30vw,320px);accent-color:#9a4a33}#hourLabel{min-width:150px;font-variant-numeric:tabular-nums}#bar button{white-space:nowrap}#keys{font-size:12px;opacity:.75}#bar button,#termsBtn{font:12px/1 inherit;font-family:inherit;padding:3px 8px;border:1px solid #2b2621;border-radius:4px 7px 3px 6px;background:#fbf7ee;cursor:pointer;color:#2b2621}#bar button[aria-pressed="true"]{background:#2b2621;color:#fbf7ee}#inkHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:6px 14px;background:rgba(246,240,226,.92);border:1px solid #2b2621;border-radius:6px 3px 8px 3px;font-size:14px}kbd{font:12px/1 ui-monospace,Menlo,monospace;border:1px solid #2b2621;border-radius:3px;padding:1px 4px;background:#fbf7ee}#legend{position:fixed;right:18px;top:18px;width:260px;padding:8px 12px;background:rgba(246,240,226,.92);border:1.5px solid #2b2621;border-radius:6px 3px 8px 3px;transition:opacity .6s;opacity:0}#legendBar{height:12px;border:1px solid #2b2621;margin:4px 0 2px}#legend .ends{display:flex;justify-content:space-between;font-size:12px;white-space:nowrap}#legend .cap{font-size:11px;opacity:.7;margin-top:2px}#legend .vs,#legend .lw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 6px;font-size:11px}#scaleBtn{font:11px/1.3 serif;font-family:inherit;white-space:nowrap;padding:1px 6px;border:1px solid #2b2621;border-radius:3px 6px 3px 5px;background:#fbf7ee;color:#2b2621;cursor:pointer}#legendTicks{position:relative;height:14px;font-size:11px}#legendTicks span{position:absolute;transform:translateX(-50%);white-space:nowrap}#legend .lx{font-size:11px;opacity:.75}#legend i{font-style:normal}.wl{display:inline-block;width:14px;height:9px;margin-right:4px;border:1px solid;background:repeating-linear-gradient(135deg,#a0a0a0 0 3px,#6e6e6e 0 4px)}[data-glass] .lw:after{content:'glass façades: calculated';flex-basis:100%}#legend.abs #legendTicks,#legend.abs .vs,#legend.abs #legendAir,#legend.abs .lx,#legend:not(.abs) .ends{display:none}#card{display:none;position:fixed;z-index:5;width:350px;max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;padding:12px 14px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:4px 10px 5px 9px;box-shadow:3px 4px 0 rgba(43,38,33,.2);font-size:13px}#card h3{margin:0 0 2px;font-size:17px}#card .mat{opacity:.75;margin-bottom:6px}#card table{width:100%;border-collapse:collapse}#card td{padding:2px 0;vertical-align:top}#card td:last-child{text-align:right;font-variant-numeric:tabular-nums}#card tr.t td{font-weight:bold;color:#8a2f22}#card .unv{display:inline-block;margin-left:4px;padding:0 4px;font-size:10px;border:1px dashed #8a2f22;color:#8a2f22;border-radius:3px}#card .basis{display:inline-block;margin-left:4px;padding:0 4px;font-size:10px;border:1px solid #6d6355;color:#4b443b;border-radius:3px}#card .caveat{margin:4px 0;padding:4px 6px;font-size:12px;background:#f3e3d6;border-left:3px solid #8a2f22}#card .note{margin:8px 0 4px;font-style:italic}#card .src{margin:4px 0 0;font-size:11px;opacity:.75}.noui #cartouche,.noui #bar,.noui #legend,.noui #terms,.noui #inkHint{display:none}#cartouche .sim{font-size:12px;opacity:.7;letter-spacing:.02em}#cartouche h1 a{color:inherit;text-decoration:none}#cartouche a.back{color:inherit}#cartouche details.site{margin-top:3px}#cartouche details.site summary{cursor:pointer;font-size:12px;opacity:.75}.gl{border-bottom:1px dotted currentColor;cursor:help}.gl:focus-visible{outline:1.5px dashed #8a2f22;outline-offset:2px}#terms{position:fixed;right:18px;bottom:74px;width:250px;max-height:50vh;overflow:auto;padding:8px 12px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:6px 3px 8px 3px;box-shadow:2px 3px 0 rgba(43,38,33,.18);font-size:13px}#terms ul{margin:4px 0 0;padding-left:16px}#terms li{margin:2px 0}#terms .refs{margin:8px 0 2px;padding-top:6px;border-top:1px dashed #6d6355;font-size:11.5px;opacity:.8}#fn{position:fixed;z-index:10;width:270px;padding:9px 12px 8px;background:#fffaf0;border:1.5px solid #2b2621;border-radius:3px 9px 4px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.22);font-size:12.5px;line-height:1.4}#fn b{display:block;font-size:13.5px;margin-bottom:2px}#fn p{margin:3px 0}#fn .rng{opacity:.8}#fn .why{font-style:italic} .blockpanel{position:fixed;left:18px;bottom:16px;width:212px;padding:8px 10px 9px;background:rgba(246,240,226,.93);border:1.5px solid #2b2621;border-radius:4px 9px 5px 8px;box-shadow:2px 3px 0 rgba(43,38,33,.18);font-size:13px}.blockpanel .seg,:is(#retro,#glass) .row{display:flex;align-items:center;gap:4px;margin:0 0 6px;flex-wrap:wrap}.blockpanel button{font:12.5px/1.2 inherit;font-family:inherit;padding:3px 8px;border:1px solid #2b2621;background:#fbf7ee;color:#2b2621;border-radius:4px 7px 3px 6px;cursor:pointer}.blockpanel button[aria-pressed="true"]{background:#2b2621;color:#fbf7ee}:is(#retro,#glass) input[type=range]{width:96px;accent-color:#3f6e6a}:is(#retro,#glass) #rainLabel{font-size:12px;flex-basis:100%}.blockpanel .measures{display:flex;flex-wrap:wrap;gap:4px;border-top:1px dashed #6d6355;padding-top:6px}.blockpanel .measures .hand{flex-basis:100%}.blockpanel .measures button{font-size:12px;padding:2px 6px}:is(#retro,#glass,#wind,#parking) .measures button.warn{border-color:#8a2f22;color:#8a2f22}#terms .refs a{color:#8a2f22}#card table.cmp td{text-align:right}#card table.cmp td + td{padding-left:7px}#card table.cmp td:first-child,#card table.cmp td.sub{text-align:left}#card .sub{font-size:11.5px;opacity:.8;font-weight:normal}#card .lit{margin:4px 0;font-size:12px}.noui .blockpanel{display:none}#card .lead{margin:4px 0 8px;font-size:14px}#card details.expert{margin-top:8px;border-top:1px dashed #6d6355;padding-top:4px}#card details.expert summary,.blockpanel summary{cursor:pointer;font-size:12px;opacity:.85}.blockpanel summary{font-size:13px;margin-bottom:4px;opacity:1} @media (max-width:700px){#bar{left:6px;right:6px;bottom:6px;transform:none;flex-wrap:wrap;gap:6px 10px;padding:6px 8px;justify-content:center}#bar input[type=range]{width:100%;flex-basis:100%}#hourLabel{min-width:0}#keys{display:none}#cartouche{left:6px;top:6px;right:6px;max-width:none;padding:6px 10px}#cartouche h1{font-size:16px}#cartouche p.plain,#cartouche details.site{display:none}.blockpanel{left:6px;bottom:auto;top:92px;width:auto;max-width:calc(100vw - 12px);max-height:50vh;overflow:auto;box-sizing:border-box}#legend{right:6px;top:auto;bottom:118px;width:190px;padding:5px 8px;cursor:pointer}#legend .cap,#legend i,#legendTicks .m,#legend:not(.open) :is(.hand,.lx,.lw){display:none}#legend:not(.open) #legendAir:after{content:' ▸'}#legendTicks :last-child{transform:translateX(-100%)}#card{left:6px !important;right:6px;width:auto;top:92px !important;max-height:calc(100vh - 210px)}#terms{right:6px;left:6px;width:auto;bottom:118px}#inkHint{top:92px;font-size:13px}}#card .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;cursor:pointer;color:#2b2621} :is(#lpLens,#lpFrame,#lpCard,#lpDialBox,#lpPins,#lpMarks,#lpHelp)[hidden]{display:none !important}body.loupe:not(.thermal) #atlas{filter:grayscale(1) sepia(.1) contrast(1.04)}body.loupe #bar,body.loupe:not(.thermal) #legend{display:none}@media (pointer:fine){body.loupe.lp-ready:not(.thermal) #atlas{cursor:none}}#lpLens,#lpFrame{position:fixed;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s}body.lp-ready:not(.thermal) :is(#lpLens,#lpFrame){opacity:1}#lpLens{border-radius:50%;overflow:hidden;box-shadow:3px 6px 14px rgba(60,44,24,.28)}#lpCv{display:block;width:100%;height:100%}#lpScale{position:absolute;left:22%;right:22%;bottom:9%;display:flex;align-items:center;gap:4px;font-size:10px;color:#fbf7ee;text-shadow:0 0 3px #2b2621,0 0 2px #2b2621}#lpScBar{flex:1;height:5px;border:1px solid rgba(251,247,238,.8);border-radius:3px}#lpCard{position:fixed;z-index:7;width:232px;box-sizing:border-box;padding:9px 14px 8px;background:#f6efdf;border:1px solid rgba(43,38,33,.55);border-radius:2px;box-shadow:2px 3px 0 rgba(43,38,33,.14);opacity:0;transition:opacity .4s}body.lp-ready:not(.thermal) #lpCard:not(.off){opacity:1}#lpCard .tack{position:absolute;right:8px;top:8px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e7cf8f,#8a6a2a)}#lpCard .tack.b{top:auto;bottom:8px}#lpCard .t{font-style:italic;font-size:17px;line-height:1.2;padding-right:10px}#lpCard .v{color:#a8321f;font-size:15px;margin-top:3px}#lpCard .c{font-size:12.5px;margin-top:3px}#lpCard .c:empty,#lpCard .w:empty{display:none}#lpCard .w{font-size:12px;font-style:italic;opacity:.82;margin-top:4px;border-top:1px dashed rgba(43,38,33,.4);padding-top:4px}#lpCard .acts{display:flex;gap:6px;margin-top:6px}#lpCard .acts button{font:11.5px/1.2 inherit;font-family:inherit;padding:1px 7px;border:1px solid rgba(43,38,33,.6);background:transparent;color:#2b2621;border-radius:3px 6px 3px 5px;cursor:pointer}#lpPins,#lpMarks{position:fixed;inset:0;pointer-events:none;z-index:4}.lp-pin{position:absolute;transform:translate(-4px,-100%);display:flex;align-items:flex-end;gap:3px;padding:0;border:0;background:none;font:11px/1.2 inherit;font-family:inherit;color:#2b2621;cursor:pointer;pointer-events:auto}.lp-pin i{width:8px;height:16px;background:radial-gradient(circle at 50% 4px,#a8321f 3.5px,transparent 4px),linear-gradient(90deg,transparent 3.4px,#2b2621 3.4px,#2b2621 4.6px,transparent 4.6px) 0 6px / 8px 10px no-repeat}.lp-pin span{background:rgba(246,239,223,.92);border:1px solid rgba(168,50,31,.6);padding:0 4px;border-radius:2px;white-space:nowrap;margin-bottom:9px}.lp-mark{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border-radius:50%;border:1.2px solid #2b2621;background:rgba(168,50,31,.25);animation:lpBreath 2.8s ease-in-out infinite}.lp-mark[data-kind="cool"]{background:rgba(63,110,106,.3)}.lp-mark[data-kind="slow"]{background:rgba(43,38,33,.25)}.lp-mark.on{animation:none;opacity:.9}@keyframes lpBreath{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:.95;transform:scale(1.15)}}@media (prefers-reduced-motion:reduce){.lp-mark{animation:none;opacity:.6}}#lpDialBox{position:fixed;left:14px;bottom:12px;z-index:6;width:196px;height:196px;transform-origin:0 100%}#lpDialBox svg{display:block;cursor:grab;touch-action:none}#lpDialBox .lp-nums text{font:11px Georgia,serif;fill:#2b2621;text-anchor:middle}#lpClock{position:absolute;left:0;right:0;top:76px;text-align:center;font:italic 26px/1 Georgia,"Iowan Old Style",serif;pointer-events:none}#lpDialBox .lp-sub{position:absolute;left:0;right:0;top:108px;text-align:center;font-size:11px;font-style:italic;line-height:1.35;opacity:.7;pointer-events:none}#lpHelp{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;font-size:12.5px;padding:1px 8px;background:rgba(246,240,226,.85);color:rgba(43,38,33,.75);pointer-events:none;white-space:nowrap} body.loupe .blockpanel{left:222px;bottom:18px;background:rgba(246,240,226,.7);border:0;box-shadow:none}body.loupe .blockpanel button{border:1.6px solid #a8321f;color:#a8321f;background:transparent;border-radius:2px 5px 3px 4px;font-variant:small-caps;letter-spacing:.03em;transform:rotate(-1.5deg)}body.loupe .blockpanel button:nth-child(even){transform:rotate(1.2deg)}body.loupe .blockpanel button[aria-pressed="true"]{background:rgba(168,50,31,.14);box-shadow:inset 0 0 0 2px rgba(168,50,31,.35);color:#8a2414}body.loupe .blockpanel input[type=range]{accent-color:#a8321f}.noui :is(#lpDialBox,#lpHelp,#lpCard,#lpMarks){display:none !important}@media (max-width:700px){#lpDialBox{transform:scale(.68);left:6px;bottom:6px}#lpHelp{display:none}#lpCard{left:6px !important;right:6px;width:auto;top:auto !important;bottom:146px}body.loupe .blockpanel{left:6px;bottom:auto;top:92px}}</style>
 </head>
 <body>
 <canvas id="atlas" aria-label="Hand-inked isometric city block showing urban heat"></canvas>
@@ -5243,6 +5243,600 @@ __m['dsui'] = {};
 __m['nmkit'] = {};
 __m['market'] = { isMarket: () => false };
 __m['nmui'] = {};
+__m['loupe'] = (() => {
+const { iso, unIso, clamp, makeRng } = __m['core'];
+const { quantHour } = __m['render'];
+const ZOOM = 1.15;
+const E_HAZE = 25;
+const HAZE_MIN = 4;
+const SHIMMER_PX = 2.2;
+const DIAL_LO = 6;
+const DIAL_HI = 23;
+const MAX_PINS = 3;
+const NEAR_MARK = 22;
+const MARK_H = { hot: 15, cool: 15, slow: 22 };
+const PAPER = '#fbf7ee';
+const INK = '#2b2621';
+const RED = '#a8321f';
+const BRASS = '#a9843a';
+const BRASS_D = '#6f5420';
+const hhmm = (h) => {
+const m = Math.round((((h % 24) + 24) % 24) * 60);
+return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+const fmt0 = (t) => `${Math.round(t)}`;
+function hazeAt(thermal, i, h) {
+return Math.max(0, thermal.ts(i, h) - thermal.air(h));
+}
+const hourToAngle = (h) => (h - 12) * 15 - 90;
+function angleToHour(a, snap = false) {
+let h = (((a + 90) / 15 + 12) % 24 + 24) % 24;
+const mid = ((DIAL_HI + DIAL_LO + 24) / 2) % 24;
+if (h > DIAL_HI || h < mid) h = DIAL_HI;
+else if (h < DIAL_LO) h = DIAL_LO;
+return snap ? Math.round(h * 4) / 4 : h;
+}
+function cellMaterial(world, scene, mats, i) {
+const n = world.n;
+const b = world.bld[i];
+if (b >= 0) {
+const B = world.buildings[b];
+const id = B.roof;
+return { id, name: (mats[id] && mats[id].name) || B.name, roof: true, h: B.h };
+}
+const x = ((i % n) + 0.5) * world.cell;
+const y = (Math.floor(i / n) + 0.5) * world.cell;
+const g = scene.ground[world.parcelAt(x, y)];
+const id = g ? g.mat : null;
+return { id, name: (id && mats[id] && mats[id].name) || (g && g.name) || 'Ground', roof: false, h: 0 };
+}
+const val = (p) => (p && typeof p === 'object' ? p.value : p);
+function insight(kind, c) {
+const pct = (x) => `${Math.round(x * 100)}%`;
+if (kind === 'hot') {
+const dark = c.alpha != null && c.alpha < 0.25;
+return `${c.sunlit ? 'In full sun' : 'Hot even out of the sun'}${dark ? ` and dark: it reflects only ${pct(c.alpha)} of the sunlight` : ''}, so it heats far above the air.`;
+}
+if (kind === 'cool') {
+if (c.wet) return 'Wet or green: much of the sun\'s heat goes into evaporating water, not into warming the surface.';
+if (!c.sunlit) return 'In shade at 15:00: without direct sun it stays close to the air temperature.';
+return `It reflects ${pct(c.alpha ?? 0)} of the sunlight, so it absorbs less of it.`;
+}
+if (c.svf < 0.6) return `Only ${pct(c.svf)} open sky above it: the heat stored by day cannot radiate away at night.`;
+return 'It stores the day\'s heat in its mass and gives it back slowly after sunset.';
+}
+function findMarks(world, thermal, scene, mats, ok = () => true) {
+const n = world.n;
+const edge = Math.max(1, Math.round(10 / world.cell));
+const inner = (i) => {
+const a = i % n;
+const b = Math.floor(i / n);
+return a >= edge && b >= edge && a < n - edge && b < n - edge;
+};
+const sep = 25 / world.cell;
+const marks = [];
+const far = (i) => marks.every((m) => Math.hypot((m.i % n) - (i % n), Math.floor(m.i / n) - Math.floor(i / n)) >= sep);
+const pickBest = (score) => {
+let best = -1;
+let bs = -Infinity;
+for (let i = 0; i < n * n; i++) {
+if (!inner(i) || !far(i)) continue;
+const s = score(i);
+if (s <= bs) continue;
+const b = world.bld[i];
+if (!ok(i, b >= 0 ? world.buildings[b].h : 0)) continue;
+bs = s;
+best = i;
+}
+return best;
+};
+const kinds = [
+['hot', (i) => thermal.ts(i, MARK_H.hot)],
+['cool', (i) => -thermal.ts(i, MARK_H.cool)],
+['slow', (i) => thermal.ts(i, MARK_H.slow) - thermal.air(MARK_H.slow)],
+];
+for (const [kind, score] of kinds) {
+const i = pickBest(score);
+if (i < 0) continue;
+const mat = cellMaterial(world, scene, mats, i);
+const m = mats[mat.id] || {};
+const hh = MARK_H[kind];
+const c = {
+alpha: val(m.alpha) ?? null,
+wet: !!((val(m.ef) ?? 0) >= 0.15 || m.tree || mat.id === 'water' || mat.id === 'grass' || mat.id === 'canopy'),
+sunlit: thermal.sunlit(i, hh) > 0.5,
+svf: world.svf[i],
+};
+marks.push({
+kind,
+i,
+x: ((i % n) + 0.5) * world.cell,
+y: (Math.floor(i / n) + 0.5) * world.cell,
+z: mat.h,
+name: mat.name,
+hour: hh,
+ts: thermal.ts(i, hh),
+dAir: thermal.ts(i, hh) - thermal.air(hh),
+text: insight(kind, c),
+});
+}
+return marks;
+}
+const MARK_LABEL = { hot: 'hottest at 15:00', cool: 'coolest at 15:00', slow: 'slowest to cool (22:00)' };
+function compareLine(now, pin) {
+const d = now - pin.ts;
+const k = Math.round(Math.abs(d));
+if (k === 0) return `same as pin ${pin.n} (${pin.name})`;
+return `${k}° ${d < 0 ? 'cooler' : 'hotter'} than pin ${pin.n} (${pin.name})`;
+}
+const airLine = (d) => (Math.round(d) >= 0 ? `+${Math.round(d)}° over the air` : `${Math.abs(Math.round(d))}° below the air`);
+const f1 = (v) => v.toFixed(1);
+function dialSvg(R) {
+const c = R + 14;
+let ticks = '';
+for (let q = 0; q < 96; q++) {
+const h = q / 4;
+const on = h >= DIAL_LO && h <= DIAL_HI;
+const major = q % 12 === 0;
+const hour = q % 4 === 0;
+const L = major ? 9 : hour ? 5 : 2.5;
+if (!hour && !on) continue;
+const a = (hourToAngle(h) * Math.PI) / 180;
+ticks += `<path d="M${f1(c + R * Math.cos(a))} ${f1(c + R * Math.sin(a))}L${f1(c + (R - L) * Math.cos(a))} ${f1(c + (R - L) * Math.sin(a))}" stroke-opacity="${on ? (hour ? 0.85 : 0.5) : 0.25}"/>`;
+}
+const nums = [6, 9, 12, 15, 18, 21].map((h) => {
+const a = (hourToAngle(h) * Math.PI) / 180;
+return `<text x="${f1(c + (R - 20) * Math.cos(a))}" y="${f1(c + (R - 20) * Math.sin(a) + 4)}">${h}</text>`;
+}).join('');
+const W = 2 * c;
+return `<svg class="lp-dial" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" aria-hidden="true">
+    <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${INK}" stroke-width="1"/>
+    <circle cx="${c}" cy="${c}" r="${R - 9}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width=".6"/>
+    <g stroke="${INK}" stroke-width=".9" stroke-linecap="round">${ticks}</g>
+    <g class="lp-nums">${nums}</g>
+    <path id="lpArc" fill="none" stroke="${RED}" stroke-opacity=".55" stroke-width="2"/>
+    <g id="lpSun"><g stroke="${RED}" stroke-width="1.3" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
+const b = (k * Math.PI) / 4;
+return `<path d="M${f1(9 * Math.cos(b))} ${f1(9 * Math.sin(b))}L${f1(13 * Math.cos(b))} ${f1(13 * Math.sin(b))}"/>`;
+}).join('')}</g><circle r="6.5" fill="${PAPER}" stroke="${RED}" stroke-width="1.6"/></g>
+  </svg>`;
+}
+function lensSvg(r) {
+const c = r + 4;
+const hl = 86;
+const a = Math.PI / 4;
+const hx0 = c + (r + 2) * Math.cos(a);
+const hy0 = c + (r + 2) * Math.sin(a);
+const hx1 = c + (r + hl) * Math.cos(a);
+const hy1 = c + (r + hl) * Math.sin(a);
+const W = c + r + hl + 10;
+return `<svg class="lp-frame" width="${W}" height="${W}" viewBox="0 0 ${W} ${W}" aria-hidden="true">
+    <path d="M${f1(hx0)} ${f1(hy0)}L${f1(c + (r + 18) * Math.cos(a))} ${f1(c + (r + 18) * Math.sin(a))}" stroke="${BRASS_D}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M${f1(c + (r + 18) * Math.cos(a))} ${f1(c + (r + 18) * Math.sin(a))}L${f1(hx1)} ${f1(hy1)}" stroke="${BRASS_D}" stroke-width="11" stroke-linecap="round"/>
+    <path d="M${f1(c + (r + 20) * Math.cos(a))} ${f1(c + (r + 20) * Math.sin(a))}L${f1(hx1 - 2)} ${f1(hy1 - 2)}" stroke="${BRASS}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M${f1(c + (r + 24) * Math.cos(a) - 3)} ${f1(c + (r + 24) * Math.sin(a) + 1)}L${f1(hx1 - 8)} ${f1(hy1 - 6)}" stroke="#e7cf8f" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="${c}" cy="${c}" r="${r + 1.5}" fill="none" stroke="${BRASS_D}" stroke-width="5"/>
+    <circle cx="${c}" cy="${c}" r="${r + 1.5}" fill="none" stroke="${BRASS}" stroke-width="3"/>
+    <circle cx="${c}" cy="${c}" r="${r - 1.5}" fill="none" stroke="#f3e3b5" stroke-opacity=".55" stroke-width=".8"/>
+    <path d="M${f1(c + (r - 10) * Math.cos(3.6))} ${f1(c + (r - 10) * Math.sin(3.6))}A${r - 10} ${r - 10} 0 0 1 ${f1(c + (r - 10) * Math.cos(4.35))} ${f1(c + (r - 10) * Math.sin(4.35))}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+    <g stroke="${PAPER}" stroke-width="2.4" stroke-opacity=".8"><circle cx="${c}" cy="${c}" r="6" fill="none"/><path d="M${c - 12} ${c}H${c - 3}M${c + 3} ${c}H${c + 12}M${c} ${c - 12}V${c - 3}M${c} ${c + 3}V${c + 12}"/></g>
+    <g stroke="${INK}" stroke-width="1"><circle cx="${c}" cy="${c}" r="6" fill="none"/><path d="M${c - 12} ${c}H${c - 3}M${c + 3} ${c}H${c + 12}M${c} ${c - 12}V${c - 3}M${c} ${c + 3}V${c + 12}"/></g>
+  </svg>`;
+}
+function loupeApp(env) {
+const { scene, root, canvas, S } = env;
+const $ = (id) => root.getElementById(id);
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const phone = () => window.innerWidth <= 700;
+const radius = () => (phone() ? 74 : 108);
+const L = { on: S.loupe, x: 0, y: 0, placed: false, grab: null, pins: [], marks: [], model: null, key: '', read: null, mark: null };
+const body = root.body;
+body.insertAdjacentHTML(
+'beforeend',
+`<div id="lpLens" aria-hidden="true"><canvas id="lpCv"></canvas><div id="lpScale"><span id="lpScLo"></span><b id="lpScBar"></b><span id="lpScHi"></span></div></div>
+    <div id="lpFrame" aria-hidden="true"></div>
+    <div id="lpCard" role="status" aria-live="polite"><i class="tack"></i><i class="tack b"></i>
+      <div id="lpTitle" class="t"></div><div id="lpTemp" class="v"></div><div id="lpCmp" class="c"></div><div id="lpWhy" class="w"></div>
+      <div class="acts"><button type="button" id="lpPin">pin</button><button type="button" id="lpMore">details</button></div></div>
+    <div id="lpPins"></div><div id="lpMarks"></div>
+    <div id="lpDialBox"><div id="lpDialSvg"></div><div id="lpClock" class="hand"></div>
+      <div class="lp-sub">drag or flick the sun<br>heat-wave day</div></div>
+    <div id="lpHelp" class="hand">move the lens · click to pin · three faint dots: hottest, coolest, slowest to cool</div>`,
+);
+const lensEl = $('lpLens');
+const cv = $('lpCv');
+const cx2 = cv.getContext('2d');
+const scratch = document.createElement('canvas');
+const sctx = scratch.getContext('2d');
+const card = $('lpCard');
+const frame = $('lpFrame');
+const dialBox = $('lpDialBox');
+const DIAL_R = 84;
+$('lpDialSvg').innerHTML = dialSvg(DIAL_R);
+const sun = dialBox.querySelector('#lpSun');
+const arc = dialBox.querySelector('#lpArc');
+const stops = env.dtStops;
+const lo = stops[0][0];
+const hi = stops[stops.length - 1][0];
+$('lpScBar').style.background = `linear-gradient(90deg, ${stops.map(([d]) => {
+const c = env.dtRgb(d);
+return `rgb(${c[0]},${c[1]},${c[2]}) ${(((d - lo) / (hi - lo)) * 100).toFixed(1)}%`;
+}).join(', ')})`;
+$('lpScLo').textContent = `${lo}°`;
+$('lpScHi').textContent = `+${hi}° vs air`;
+let lastR = 0;
+const layout = () => {
+const r = radius();
+if (r === lastR) return;
+lastR = r;
+frame.innerHTML = lensSvg(r);
+lensEl.style.width = lensEl.style.height = `${2 * r}px`;
+};
+const sync = () => {
+body.classList.toggle('loupe', L.on);
+for (const el of [lensEl, frame, card, dialBox, $('lpPins'), $('lpMarks'), $('lpHelp')]) el.hidden = !L.on;
+};
+const view = () => env.viewAt(L.x);
+const toWorld = (x, y) => {
+const R = env.R;
+const dpr = R.dpr;
+const [ox, oy, Z] = R.origin(S.cam, canvas.width, canvas.height);
+return unIso((x * dpr - ox) / Z, (y * dpr - oy) / Z, 0);
+};
+const toScreen = (x, y, z = 0) => {
+const R = env.R;
+const dpr = R.dpr;
+const [ox, oy, Z] = R.origin(S.cam, canvas.width, canvas.height);
+const p = iso(x, y, z);
+return [(ox + p[0] * Z) / dpr, (oy + p[1] * Z) / dpr];
+};
+const cellAt = (v, x, y) => {
+const w = v.world;
+if (x < 0 || y < 0 || x >= w.size || y >= w.size) return -1;
+return w.cellIndex(x, y);
+};
+const visible = (i, z) => {
+const w = view().world;
+const x = ((i % w.n) + 0.5) * w.cell;
+const y = (Math.floor(i / w.n) + 0.5) * w.cell;
+const p = env.pick(...toScreen(x, y, z));
+if (!p) return false;
+if (p.kind === 'building') return w.bld[i] === p.B.index;
+return p.kind === 'ground' && w.bld[i] < 0 && w.cellIndex(p.x, p.y) === i;
+};
+const readAt = (sx, sy) => {
+const p = env.pick(sx, sy);
+if (!p) return null;
+const d = env.cardData(p);
+const v = p.view;
+const air = v.thermal.air(S.hour);
+return { p, title: d.title, material: d.material, ts: d.tsNow, dAir: d.tsNow - air, x: p.x ?? (p.B ? (p.B.x0 + p.B.x1) / 2 : p.T.x), y: p.y ?? (p.B ? (p.B.y0 + p.B.y1) / 2 : p.T.y), z: p.B ? p.B.h : 0 };
+};
+const pinTs = (pin) => {
+const p = env.pick(...toScreen(pin.x, pin.y, pin.z));
+if (p) return env.cardData(p).tsNow;
+return pin.ts;
+};
+const updateCard = () => {
+const r = radius();
+const rd = L.read;
+if (!rd) {
+card.classList.add('off');
+return;
+}
+card.classList.remove('off');
+$('lpTitle').textContent = rd.title;
+$('lpTemp').textContent = `${fmt0(rd.ts)} °C · ${airLine(rd.dAir)}`;
+const last = L.pins[L.pins.length - 1];
+$('lpCmp').textContent = last ? compareLine(rd.ts, last) : '';
+$('lpWhy').textContent = L.mark ? `${MARK_LABEL[L.mark.kind]}: ${L.mark.text}` : '';
+$('lpPin').disabled = false;
+const w = card.offsetWidth || 230;
+const right = L.x + r + 22 + w < window.innerWidth - 8;
+card.style.left = `${right ? L.x + r + 22 : Math.max(8, L.x - r - 22 - w)}px`;
+card.style.top = `${clamp(L.y - r * 0.85, 8, window.innerHeight - (card.offsetHeight || 110) - 8)}px`;
+};
+const placePins = () => {
+$('lpPins').innerHTML = L.pins.map((pin) => {
+const [x, y] = toScreen(pin.x, pin.y, pin.z);
+return `<button type="button" class="lp-pin" data-pin="${pin.n}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="remove pin ${pin.n}"><i></i><span>${pin.n} · ${pin.name} ${fmt0(pin.ts)}°</span></button>`;
+}).join('');
+};
+const placeMarks = () => {
+$('lpMarks').innerHTML = L.marks.map((m) => {
+const [x, y] = toScreen(m.x, m.y, m.z);
+return `<i class="lp-mark${L.mark === m ? ' on' : ''}" data-kind="${m.kind}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="${MARK_LABEL[m.kind]}"></i>`;
+}).join('');
+};
+const addPin = () => {
+const rd = L.read;
+if (!rd) return null;
+if (L.pins.length >= MAX_PINS) L.pins.shift();
+const n = (L.pins.length ? Math.max(...L.pins.map((p) => p.n)) : 0) + 1;
+const pin = { n, x: rd.x, y: rd.y, z: rd.z, name: rd.title, ts: rd.ts };
+L.pins.push(pin);
+placePins();
+updateCard();
+return pin;
+};
+$('lpPin').addEventListener('click', addPin);
+$('lpMore').addEventListener('click', () => {
+if (L.read) env.showCard(L.read.p, L.x, L.y);
+});
+$('lpPins').addEventListener('click', (e) => {
+const b = e.target.closest ? e.target.closest('[data-pin]') : null;
+if (!b) return;
+L.pins = L.pins.filter((p) => String(p.n) !== b.dataset.pin);
+placePins();
+updateCard();
+});
+const moveTo = (x, y) => {
+L.x = clamp(x, 0, window.innerWidth);
+L.y = clamp(y, 0, window.innerHeight);
+L.placed = true;
+L.key = '';
+};
+const startPos = () => {
+const m = L.marks[0];
+if (m) {
+const [x, y] = toScreen(m.x, m.y, m.z);
+if (x > 120 && y > 120 && x < window.innerWidth - 260 && y < window.innerHeight - 120) return [x, y];
+}
+return [window.innerWidth * 0.5, window.innerHeight * 0.48];
+};
+const inLens = (e) => Math.hypot(e.clientX - L.x, e.clientY - L.y) <= radius() + 6;
+const down = (e) => {
+if (!L.on) return false;
+if (e.pointerType !== 'mouse' && inLens(e)) {
+L.grab = { dx: L.x - e.clientX, dy: L.y - e.clientY, x: e.clientX, y: e.clientY };
+return true;
+}
+return false;
+};
+const move = (e) => {
+if (!L.on) return false;
+if (L.grab) {
+moveTo(e.clientX + L.grab.dx, e.clientY + L.grab.dy);
+return true;
+}
+if (e.pointerType === 'mouse') moveTo(e.clientX, e.clientY);
+return false;
+};
+const up = (e) => {
+if (L.grab) {
+if (Math.hypot(e.clientX - L.grab.x, e.clientY - L.grab.y) < 5) moveTo(e.clientX, e.clientY);
+L.grab = null;
+return true;
+}
+return false;
+};
+const tap = (e) => {
+if (e.pointerType === 'mouse') {
+moveTo(e.clientX, e.clientY);
+L.read = readAt(L.x, L.y);
+addPin();
+} else moveTo(e.clientX, e.clientY);
+};
+const D = { drag: false, v: 0, last: null, glide: false };
+const dialCentre = () => {
+const b = dialBox.querySelector('svg').getBoundingClientRect();
+return [b.left + b.width / 2, b.top + b.height / 2];
+};
+const dialHour = (e) => {
+const [cx, cy] = dialCentre();
+return angleToHour((Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI);
+};
+const syncDial = () => {
+const h = clamp(S.hour, DIAL_LO, DIAL_HI);
+const c = DIAL_R + 14;
+const a = (hourToAngle(h) * Math.PI) / 180;
+sun.setAttribute('transform', `translate(${f1(c + DIAL_R * Math.cos(a))} ${f1(c + DIAL_R * Math.sin(a))})`);
+const a0 = (hourToAngle(DIAL_LO) * Math.PI) / 180;
+const big = h - DIAL_LO > 12 ? 1 : 0;
+arc.setAttribute('d', h > DIAL_LO ? `M${f1(c + DIAL_R * Math.cos(a0))} ${f1(c + DIAL_R * Math.sin(a0))}A${DIAL_R} ${DIAL_R} 0 ${big} 1 ${f1(c + DIAL_R * Math.cos(a))} ${f1(c + DIAL_R * Math.sin(a))}` : '');
+$('lpClock').textContent = hhmm(S.hour);
+};
+const setDialHour = (h, scrub) => {
+env.setHour(scrub ? h : Math.round(h * 4) / 4, scrub);
+syncDial();
+};
+const sunEl = () => dialBox.querySelector('svg');
+sunEl().addEventListener('pointerdown', (e) => {
+e.preventDefault();
+D.drag = true;
+D.glide = false;
+D.v = 0;
+D.last = { h: dialHour(e), t: performance.now() };
+S.released = false;
+sunEl().setPointerCapture(e.pointerId);
+setDialHour(D.last.h, true);
+});
+sunEl().addEventListener('pointermove', (e) => {
+if (!D.drag) return;
+const h = dialHour(e);
+const t = performance.now();
+const dt = Math.max(1, t - D.last.t) / 1000;
+D.v = 0.6 * D.v + 0.4 * ((h - D.last.h) / dt);
+D.last = { h, t };
+setDialHour(h, true);
+});
+const dialUp = () => {
+if (!D.drag) return;
+D.drag = false;
+if (performance.now() - D.last.t > 90) D.v = 0;
+if (!reduce && Math.abs(D.v) > 1.2) {
+D.glide = true;
+D.h = S.hour;
+} else {
+S.released = true;
+setDialHour(S.hour, false);
+}
+};
+sunEl().addEventListener('pointerup', dialUp);
+sunEl().addEventListener('pointercancel', dialUp);
+const stepGlide = (dt) => {
+if (!D.glide) return;
+D.v *= Math.exp(-2.6 * dt);
+D.h = clamp(D.h + D.v * dt, DIAL_LO, DIAL_HI);
+if (Math.abs(D.v) < 0.25 || D.h === DIAL_LO || D.h === DIAL_HI) {
+D.glide = false;
+S.released = true;
+setDialHour(D.h, false);
+} else setDialHour(D.h, true);
+};
+const rnd = makeRng(2417);
+const wisps = [];
+let lastT = performance.now();
+let tAnim = 0;
+const drawLens = (dt) => {
+const r = radius();
+const v = view();
+const R = v.R;
+const dpr = R.dpr;
+const D2 = Math.round(2 * r * dpr);
+if (cv.width !== D2) {
+cv.width = cv.height = D2;
+}
+const sw = Math.ceil(D2 / ZOOM) + 2;
+if (scratch.width !== sw) scratch.width = scratch.height = sw;
+const [wx, wy] = toWorld(L.x, L.y);
+const camL = { z: S.cam.z, cx: wx, cy: wy };
+const hq = quantHour(S.hour);
+sctx.setTransform(1, 0, 0, 1, 0, 0);
+sctx.globalAlpha = 1;
+sctx.fillStyle = PAPER;
+sctx.fillRect(0, 0, sw, sw);
+R.drawTiles(sctx, 'thermal', camL, hq, sw, sw, 1);
+if (S.people !== false) R.drawPeople(sctx, S.frame, camL, hq, sw, sw, 1, 1);
+cx2.setTransform(1, 0, 0, 1, 0, 0);
+cx2.clearRect(0, 0, D2, D2);
+const band = Math.max(2, Math.round(2 * dpr));
+const th = v.thermal;
+for (let y = 0; y < D2; y += band) {
+let dx = 0;
+if (!reduce) {
+const sy = L.y + (y + band / 2 - D2 / 2) / dpr / ZOOM;
+const [x, yy] = toWorld(L.x, sy);
+const i = cellAt(v, x, yy);
+const k = i >= 0 ? clamp(hazeAt(th, i, S.hour) / E_HAZE, 0, 1) : 0;
+dx = k * SHIMMER_PX * dpr * Math.sin(y / (5 * dpr) + tAnim * 5.2) * (0.6 + 0.4 * Math.sin(y / (23 * dpr) - tAnim * 1.7));
+}
+const syS = y / ZOOM;
+cx2.drawImage(scratch, 0, syS, sw, band / ZOOM + 0.5, dx, y, sw * ZOOM, band + 0.5);
+}
+if (!reduce) {
+for (let k = 0; k < 2; k++) {
+const a = rnd() * Math.PI * 2;
+const q = Math.sqrt(rnd()) * 0.85;
+const px = L.x + Math.cos(a) * q * r;
+const py = L.y + Math.sin(a) * q * r;
+const [x, y] = toWorld(px, py);
+const i = cellAt(v, x, y);
+const hz = i >= 0 ? hazeAt(th, i, S.hour) : 0;
+if (hz > HAZE_MIN && rnd() < dt * 3.5 * (hz / E_HAZE) && wisps.length < 14) wisps.push({ u: px - L.x, v: py - L.y, age: 0, life: 1.4 + rnd() * 1.3, a: clamp(hz / E_HAZE, 0.2, 1), ph: rnd() * 6.3, len: r * (0.12 + 0.12 * rnd()) });
+}
+cx2.lineCap = 'round';
+for (let k = wisps.length - 1; k >= 0; k--) {
+const w = wisps[k];
+w.age += dt;
+w.v -= r * 0.28 * dt;
+if (w.age >= w.life) {
+wisps.splice(k, 1);
+continue;
+}
+const f = w.age / w.life;
+const al = w.a * Math.sin(Math.PI * f) * 0.42;
+cx2.strokeStyle = `rgba(255,236,214,${al.toFixed(3)})`;
+cx2.lineWidth = 0.9 * dpr;
+cx2.beginPath();
+for (let j = 0; j <= 10; j++) {
+const u = j / 10;
+const yy = (w.v - u * w.len) * ZOOM;
+const xx = (w.u + (1.5 + 3 * f) * Math.sin(w.ph + u * 5 + tAnim * 3.1)) * ZOOM;
+if (j) cx2.lineTo((r + xx) * dpr, (r + yy) * dpr);
+else cx2.moveTo((r + xx) * dpr, (r + yy) * dpr);
+}
+cx2.stroke();
+}
+} else wisps.length = 0;
+lensEl.style.transform = `translate(${(L.x - r).toFixed(1)}px, ${(L.y - r).toFixed(1)}px)`;
+frame.style.transform = `translate(${(L.x - r - 4).toFixed(1)}px, ${(L.y - r - 4).toFixed(1)}px)`;
+};
+const tick = () => {
+const t = performance.now();
+const dt = Math.min(0.05, (t - lastT) / 1000);
+lastT = t;
+tAnim += dt;
+if (!L.on) return;
+layout();
+stepGlide(dt);
+const steady = env.R.stats.phase === 'steady' || S.intro === false;
+body.classList.toggle('lp-ready', steady);
+if (!steady) return;
+if (view().thermal !== L.model) {
+L.model = view().thermal;
+L.marks = findMarks(view().world, L.model, scene, env.mats, visible);
+L.key = '';
+}
+if (!L.placed) {
+const [x, y] = startPos();
+moveTo(x, y);
+}
+drawLens(dt);
+const key = `${L.x}|${L.y}|${S.hour}|${S.cam.z}|${S.cam.cx}|${S.cam.cy}|${L.marks.length}`;
+if (key !== L.key) {
+L.key = key;
+L.read = readAt(L.x, L.y);
+L.mark = null;
+for (const m of L.marks) {
+const [x, y] = toScreen(m.x, m.y, m.z);
+if (Math.hypot(x - L.x, y - L.y) <= NEAR_MARK && L.read && cellAt(view(), L.read.p.x ?? -1, L.read.p.y ?? -1) === m.i) L.mark = m;
+else if (Math.hypot(x - L.x, y - L.y) <= NEAR_MARK && L.read && L.read.p.B && view().world.bld[m.i] === L.read.p.B.index) L.mark = m;
+}
+for (const p of L.pins) p.ts = pinTs(p);
+placePins();
+placeMarks();
+updateCard();
+syncDial();
+}
+};
+sync();
+syncDial();
+return {
+down,
+move,
+up,
+tap,
+frame: tick,
+syncDial,
+api: {
+on: () => L.on,
+state: () => ({ x: L.x, y: L.y, r: radius(), zoom: ZOOM, read: L.read ? { title: L.read.title, ts: L.read.ts, dAir: L.read.dAir } : null, mark: L.mark ? L.mark.kind : null }),
+moveTo: (x, y) => {
+moveTo(x, y);
+tick();
+return L.read ? { title: L.read.title, ts: L.read.ts, dAir: L.read.dAir } : null;
+},
+pin: () => {
+L.read = readAt(L.x, L.y);
+const p = addPin();
+return p ? { ...p } : null;
+},
+pins: () => L.pins.map((p) => ({ ...p })),
+marks: () => L.marks.map((m) => {
+const [sx, sy] = toScreen(m.x, m.y, m.z);
+return { kind: m.kind, x: m.x, y: m.y, sx, sy, name: m.name, ts: m.ts, dAir: m.dAir, text: m.text };
+}),
+card: () => ({ title: $('lpTitle').textContent, temp: $('lpTemp').textContent, cmp: $('lpCmp').textContent, why: $('lpWhy').textContent }),
+dial: (h) => {
+setDialHour(clamp(h, DIAL_LO, DIAL_HI), false);
+return S.hour;
+},
+},
+};
+}
+return { ZOOM, E_HAZE, HAZE_MIN, SHIMMER_PX, DIAL_LO, DIAL_HI, MAX_PINS, NEAR_MARK, MARK_H, hazeAt, hourToAngle, angleToHour, cellMaterial, insight, findMarks, MARK_LABEL, compareLine, airLine, loupeApp };
+})();
 __m['app'] = (() => {
 const { iso, unIso, clamp, ISO_C, ISO_S } = __m['core'];
 const { buildWorld } = __m['world'];
@@ -5282,6 +5876,7 @@ const { isDesert, desertSetup } = __m['desert'];
 const { dsApp } = __m['dsui'];
 const { isMarket, marketSetup } = __m['market'];
 const { nmApp } = __m['nmui'];
+const { loupeApp } = __m['loupe'];
 const ZOOMS = [1.25, 1.75, 2.5, 3, 4, 5.5, 7.5];
 const FADE = 60;
 const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -5478,6 +6073,9 @@ released: true,
 ...(glassMode ? { glass: glassQ.type, ac: glassQ.ac } : {}),
 ...(wfMode ? wfQ : {}),
 };
+S.loupe = q.get('loupe') !== '0';
+if (S.loupe && q.get('notes') !== '1') S.notes = false;
+let lp = null;
 if (q.get('ui') === '0') root.body.classList.add('noui');
 if (q.has('hour')) S.hour = Math.round(clamp(parseFloat(q.get('hour')) || 0, 0, 23.75) / 0.25) * 0.25;
 if (q.has('thermal')) S.thermal = true;
@@ -5703,6 +6301,7 @@ if (window.innerWidth <= 700) for (const d of root.querySelectorAll('.blockpanel
 };
 const syncUi = () => {
 slider.value = String(S.hour);
+if (lp) lp.syncDial();
 hourLabel.textContent = `${hhmm(S.hour)}  ·  air ${fmt(thermal.air(S.hour))} °C`;
 legend.style.opacity = S.thermal ? '1' : '0';
 legend.classList.toggle('abs', !S.dt);
@@ -6033,6 +6632,7 @@ S.thermal = !S.thermal;
 S.since = S.frame - Math.round((S.thermal ? m : 1 - m) * FADE);
 syncUi();
 };
+lp = loupeApp({ scene, root, canvas, S, R, viewAt: (x) => viewAt(x), draw: () => draw(), setHour: (h, s) => setHour(h, s), pick: (x, y) => pick(x, y), cardData: (p) => cardData(p), showCard: (p, x, y) => showCard(p, x, y), mats: thermal.info.mats ?? MATERIALS, dtStops: DT_STOPS, dtRgb });
 window.addEventListener('keydown', (e) => {
 if (e.target && e.target.tagName === 'INPUT' && e.key !== 't' && e.key !== 'T') return;
 const k = e.key;
@@ -6080,11 +6680,16 @@ let drag = null;
 const onDivider = (x, y) => retro && S.state === 'split' && Math.hypot(x * R.dpr - Math.round(S.split * canvas.width), y * R.dpr - canvas.height * 0.5) <= 20 * R.dpr;
 canvas.addEventListener('pointerdown', (e) => {
 if (!fn.hidden && !noteHit(e.clientX, e.clientY)) hideFn();
+if (lp && lp.down(e)) {
+canvas.setPointerCapture(e.pointerId);
+return;
+}
 drag = { x: e.clientX, y: e.clientY, cam: { ...S.cam }, moved: false, divider: onDivider(e.clientX, e.clientY) };
 canvas.setPointerCapture(e.pointerId);
 });
 const noteHit = (x, y) => (notesR.noteHits ?? []).find((h) => x >= h.x && x <= h.x + h.w && y >= h.y - h.h && y <= h.y + 3);
 canvas.addEventListener('pointermove', (e) => {
+if (lp && lp.move(e)) return;
 if (!drag) {
 const h = noteHit(e.clientX, e.clientY);
 canvas.style.cursor = h ? 'help' : onDivider(e.clientX, e.clientY) ? 'ew-resize' : '';
@@ -6106,6 +6711,7 @@ S.cam = { ...drag.cam, cx: clamp(drag.cam.cx + (a + b) / 2, 0, 400), cy: clamp(d
 if (S.paused) draw();
 });
 canvas.addEventListener('pointerup', (e) => {
+if (lp && lp.up(e)) return;
 const d = drag;
 drag = null;
 if (d && !d.moved && !d.divider) {
@@ -6115,6 +6721,10 @@ showFn(h.key, { left: h.x, right: h.x + h.w, top: h.y - h.h, bottom: h.y + 3 }, 
 return;
 }
 if (!fn.hidden) hideFn();
+if (S.loupe) {
+lp.tap(e);
+return;
+}
 const p = pick(e.clientX, e.clientY);
 if (p) {
 showCard(p, e.clientX, e.clientY);
@@ -6511,6 +7121,7 @@ if (!S.paused) {
 S.frame++;
 draw();
 } else if (dirty || S.scrub) draw();
+if (lp) lp.frame();
 if (!S.scrub) idle.kick();
 requestAnimationFrame(loop);
 };
@@ -6735,6 +7346,7 @@ busstop: bsMode ? blk.api : null,
 village: vgMode ? blk.api : null,
 desert: dsMode ? blk.api : null,
 market: nmMode ? blk.api : null,
+loupe: lp ? lp.api : null,
 retro: retro
 ? {
 state: () => ({ state: S.state, split: S.split, swap: S.swap, d: S.d, aged: S.aged }),
@@ -6963,10 +7575,10 @@ const avatar = me && me.dataset.avatar;
 const css = `
 .ab{position:absolute;top:12px;right:16px;z-index:30;font:13px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#2b2621}
 .ab.map{position:fixed;top:18px;right:318px}
-.ab-btn{display:flex;align-items:center;gap:6px;margin:0;padding:2px 10px 2px 2px;font:inherit;color:inherit;background:rgba(251,247,238,.94);border:1.5px solid #2b2621;border-radius:999px;box-shadow:2px 2px 0 rgba(43,38,33,.16);cursor:pointer}
-.ab-btn:hover,.ab-btn[aria-expanded="true"]{background:#2b2621;color:#fbf7ee}
-.ab-btn:focus-visible{outline:2px solid #9a4a33;outline-offset:2px}
-.ab-btn img{display:block;width:24px;height:24px;border-radius:50%;border:1px solid #2b2621;image-rendering:pixelated;background:#fbf7ee}
+.ab-btn{display:flex;flex-direction:row-reverse;align-items:center;gap:7px;margin:0;padding:0;font:italic 14px/1.2 inherit;font-family:inherit;color:#2b2621;background:none;border:0;cursor:pointer}
+.ab-btn:hover,.ab-btn[aria-expanded="true"]{text-decoration:underline;text-decoration-color:#a8321f;text-underline-offset:3px}
+.ab-btn:focus-visible{outline:2px solid #9a4a33;outline-offset:3px}
+.ab-btn img{display:block;width:24px;height:24px;padding:2px;border:1.3px solid #a8321f;border-radius:2px 3px 2px 3px;box-shadow:0 0 0 1.5px #fbf7ee,0 0 0 2.4px rgba(168,50,31,.55);image-rendering:pixelated;background:#fbf7ee;filter:grayscale(1) contrast(1.1);transform:rotate(-3deg)}
 .ab-card{position:absolute;right:0;top:calc(100% + 6px);width:230px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:10px 12px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:4px 10px 5px 9px;box-shadow:3px 4px 0 rgba(43,38,33,.2)}
 .ab-card[hidden]{display:none}
 .ab-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:baseline}

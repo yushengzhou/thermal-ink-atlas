@@ -38,6 +38,7 @@ import { isDesert, desertSetup } from './desert.js';
 import { dsApp } from './dsui.js';
 import { isMarket, marketSetup } from './market.js';
 import { nmApp } from './nmui.js';
+import { loupeApp } from './loupe.js';
 
 const ZOOMS = [1.25, 1.75, 2.5, 3, 4, 5.5, 7.5];
 const FADE = 60; // thermal cross-fade, frames (~1 s)
@@ -266,6 +267,11 @@ export function boot(scene, root = document) {
     // waterfront only: wind lines, air overlay, wind speed preset
     ...(wfMode ? wfQ : {}),
   };
+  // the heat loupe (default): black-and-white ink, a lens on the heat view and a time dial; ?loupe=0 opens the plain map
+  S.loupe = q.get('loupe') !== '0';
+  // the loupe starts as a clean drawing: margin notes only with ?notes=1 (N shows them)
+  if (S.loupe && q.get('notes') !== '1') S.notes = false;
+  let lp = null;
   if (q.get('ui') === '0') root.body.classList.add('noui');
   if (q.has('hour')) S.hour = Math.round(clamp(parseFloat(q.get('hour')) || 0, 0, 23.75) / 0.25) * 0.25;
   if (q.has('thermal')) S.thermal = true;
@@ -520,6 +526,7 @@ export function boot(scene, root = document) {
   };
   const syncUi = () => {
     slider.value = String(S.hour);
+    if (lp) lp.syncDial();
     hourLabel.textContent = `${hhmm(S.hour)}  ·  air ${fmt(thermal.air(S.hour))} °C`;
     legend.style.opacity = S.thermal ? '1' : '0';
     legend.classList.toggle('abs', !S.dt);
@@ -870,6 +877,7 @@ export function boot(scene, root = document) {
     S.since = S.frame - Math.round((S.thermal ? m : 1 - m) * FADE);
     syncUi();
   };
+  lp = loupeApp({ scene, root, canvas, S, R, viewAt: (x) => viewAt(x), draw: () => draw(), setHour: (h, s) => setHour(h, s), pick: (x, y) => pick(x, y), cardData: (p) => cardData(p), showCard: (p, x, y) => showCard(p, x, y), mats: thermal.info.mats ?? MATERIALS, dtStops: DT_STOPS, dtRgb });
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT' && e.key !== 't' && e.key !== 'T') return;
     const k = e.key;
@@ -922,11 +930,16 @@ export function boot(scene, root = document) {
   canvas.addEventListener('pointerdown', (e) => {
     // any press on the map closes an open footnote (hover or pinned), unless it lands on a margin note
     if (!fn.hidden && !noteHit(e.clientX, e.clientY)) hideFn();
+    if (lp && lp.down(e)) {
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
     drag = { x: e.clientX, y: e.clientY, cam: { ...S.cam }, moved: false, divider: onDivider(e.clientX, e.clientY) };
     canvas.setPointerCapture(e.pointerId);
   });
   const noteHit = (x, y) => (notesR.noteHits ?? []).find((h) => x >= h.x && x <= h.x + h.w && y >= h.y - h.h && y <= h.y + 3);
   canvas.addEventListener('pointermove', (e) => {
+    if (lp && lp.move(e)) return;
     if (!drag) {
       const h = noteHit(e.clientX, e.clientY);
       canvas.style.cursor = h ? 'help' : onDivider(e.clientX, e.clientY) ? 'ew-resize' : '';
@@ -948,6 +961,7 @@ export function boot(scene, root = document) {
     if (S.paused) draw();
   });
   canvas.addEventListener('pointerup', (e) => {
+    if (lp && lp.up(e)) return;
     const d = drag;
     drag = null;
     if (d && !d.moved && !d.divider) {
@@ -957,6 +971,11 @@ export function boot(scene, root = document) {
         return;
       }
       if (!fn.hidden) hideFn();
+      // the loupe: a click pins the spot under the lens, a tap moves the lens (the full card is under "details")
+      if (S.loupe) {
+        lp.tap(e);
+        return;
+      }
       const p = pick(e.clientX, e.clientY);
       if (p) {
         showCard(p, e.clientX, e.clientY);
@@ -1385,6 +1404,7 @@ export function boot(scene, root = document) {
       S.frame++;
       draw();
     } else if (dirty || S.scrub) draw();
+    if (lp) lp.frame();
     if (!S.scrub) idle.kick();
     requestAnimationFrame(loop);
   };
@@ -1643,6 +1663,8 @@ export function boot(scene, root = document) {
     village: vgMode ? blk.api : null,
     desert: dsMode ? blk.api : null,
     market: nmMode ? blk.api : null,
+    /** Heat loupe: lens position and reading, pins, the three marks, the dial (loupe.js loupeApp). */
+    loupe: lp ? lp.api : null,
     retro: retro
       ? {
         state: () => ({ state: S.state, split: S.split, swap: S.swap, d: S.d, aged: S.aged }),

@@ -85,7 +85,8 @@ for (const [city, queries] of Object.entries(CASES)) {
     writeFileSync(base, gunzipSync(readFileSync(new URL(`../fixtures/base-pages/${city}.html.gz`, import.meta.url))));
     for (const q of queries) {
       const a = await snap(`${pathToFileURL(base).href}?${q}`);
-      const b = await snap(`${pageFor(city)}?${q}`);
+      // the plain map: the heat loupe (the default view) is checked in loupe.test.mjs
+      const b = await snap(`${pageFor(city)}?${q}&loupe=0`);
       assert.deepEqual(b.errors, [], q);
       assert.equal(b.hash, a.hash, `${city} ?${q}: pixels differ from the page before ${BEFORE[city]}`);
       assert.deepEqual(b.notes, a.notes, `${city} ?${q}: notes differ`);
