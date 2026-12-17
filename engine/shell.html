@@ -94,13 +94,15 @@
   #card .x { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 18px; cursor: pointer; color: #2b2621; }
 
   /* ---- heat globe (globe.js): the block under a glass dome on a small walnut base ---- */
-  #gSky, #gSlab, #gFx, #gGlass, #gBase, #gDrawer, #gReturn { display: none; }
-  body.globe { background: radial-gradient(ellipse at 50% 42%, #f3ecdd 0%, #ece2cd 70%, #e0d3b9 100%); }
+  #gSky, #gSlab, #gFx, #gAir, #gGlass, #gBase, #gDrawer, #gReturn { display: none; }
+  body.globe { background: radial-gradient(ellipse at 50% 40%, #e8dcc3 0%, #dccdb0 65%, #cdbb98 100%); }
   body.globe #atlas { position: relative; z-index: 1; cursor: grab; }
   body.globe #gSky { display: block; position: fixed; z-index: 0; border-radius: 50%;
-    background: radial-gradient(circle at 42% 34%, #fbf7ee 0%, #f6f0e2 70%, #efe5d0 100%); }
+    background: radial-gradient(circle at 40% 32%, #f7f8f3 0%, #eef0ea 60%, #dfe3dc 92%, #cfd4cc 100%); overflow: hidden; }
+  #gSky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   body.globe #gSlab { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   #gSlab .l { fill: #8a7356; stroke: #2b2621; stroke-width: 1; } #gSlab .r { fill: #6f5b43; stroke: #2b2621; stroke-width: 1; }
+  body.globe #gAir { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
   body.globe #gFx { display: block; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
   body.globe #gGlass { display: block; position: fixed; z-index: 3; pointer-events: none; overflow: visible; }
   body.globe #gBase { display: block; position: fixed; z-index: 4; font-size: var(--fs, 13px); }

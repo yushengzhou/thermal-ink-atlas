@@ -15,7 +15,7 @@
 // it reads Thermal.store (15-min samples of the design day).
 // Pure functions (region, means, peak, crossings, excess, spring) are exported
 // for the unit tests; globeApp() builds the page parts.
-import { iso, clamp, ISO_C, ISO_S, ISO_Z, noise1 } from './core.js';
+import { iso, clamp, ISO_C, ISO_S, ISO_Z, noise1, makeRng } from './core.js';
 import { STORE } from './thermal.js';
 
 export const GLOBE_SIDE = 130; // default piece of the block in the globe, m
@@ -23,6 +23,7 @@ export const COOL_H = 6; // model hours shown after the peak
 export const COOL_S = 24; // seconds they take on screen
 export const E_FULL = 20; // excess (K) drawn at full strength
 export const SHAKE_S = 1.2; // seconds of stirred air after a shake
+export const TILT_MAX = 0.08; // rad: how far the globe rocks on its plinth
 export const SETTLE_S = 4; // seconds the end of the replay stays (wash gone, haze fading)
 
 /** The piece of the block in the globe, [x0, y0, x1, y1] in m: scene.globe.region, or a square round the start camera. */
@@ -177,10 +178,13 @@ function glassSvg() {
   // inner wall: only on the shaded side
   g += p(inkArc(50, 50, 46.9, -30, 120, 6, 0.25), 0.22, 0.45);
   g += p(inkArc(50, 50, 46.9, 150, 190, 7, 0.25), 0.18, 0.3);
-  // highlights: paper strokes over the sky
-  g += p(inkArc(50, 50, 43.5, 200, 232, 8, 0.2), 1.6, 0.95, PAPER);
-  g += p(inkArc(50, 50, 41.2, 206, 220, 9, 0.2), 0.7, 0.95, PAPER);
-  g += p(inkArc(50, 50, 44, 300, 308, 10, 0.1), 0.9, 0.85, PAPER);
+  // the thickness of the glass: a dark band just inside the wall
+  g += p(inkArc(50, 50, 47.9, 0, 360, 12, 0.15), 2.2, 0.1);
+  // highlights: a crescent of white at the upper left, and two small ones
+  g += `<path d="${inkArc(50, 50, 45.6, 196, 252, 8, 0.15)} ${inkArc(50, 50, 41.8, 246, 202, 13, 0.25).replace(/^M/, 'L')} Z" fill="#fff" fill-opacity=".9" stroke="none"/>`;
+  g += p(inkArc(50, 50, 40.2, 210, 226, 9, 0.2), 0.8, 0.9, '#fff');
+  g += p(inkArc(50, 50, 44.5, 300, 312, 10, 0.1), 1.1, 0.85, '#fff');
+  g += p(inkArc(50, 50, 44.8, 120, 132, 14, 0.1), 0.6, 0.6, '#fff');
   // hatching in the lower right rim
   for (let a = 22; a <= 74; a += 6) {
     const r0 = 44.2 + 0.6 * noise1(a, 11);
@@ -193,6 +197,16 @@ function glassSvg() {
     g += p(inkLine([[x0, y0], [x1, y1]], a, 0.15), 0.16, 0.28);
   }
   return g;
+}
+/** The floor inside the globe: the plinth's top, a low walnut mound the piece stands on (viewBox 0 0 100 100). */
+function floorSvg() {
+  const pts = [];
+  for (let k = 0; k <= 36; k++) {
+    const a = (k / 36) * Math.PI * 2;
+    pts.push([50 + 44 * Math.cos(a), 87 + 9 * Math.sin(a)]);
+  }
+  return `<path d="${inkLine(pts, 41, 0.25)}" fill="#b08a62" fill-opacity=".45" stroke="${INK}" stroke-width=".35" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>`
+    + `<path d="${inkLine([[14, 88], [30, 91.5], [50, 92.5], [70, 91.5], [86, 88]], 42, 0.2)}" fill="none" stroke="${INK}" stroke-width=".25" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>`;
 }
 /** The plinth, in ink and a light wash: brass collar, turned walnut drum, felt; its hatched shadow and a patch of light on the table. viewBox 0 0 200 60. */
 function plinthSvg() {
@@ -396,11 +410,11 @@ export function globeApp(env) {
   const title = scene.title;
   doc.body.insertAdjacentHTML(
     'afterbegin',
-    `<div id="gSky" aria-hidden="true"></div><svg id="gSlab" aria-hidden="true"><polygon class="l"/><polygon class="r"/></svg>`,
+    `<div id="gSky" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${floorSvg()}</svg></div><svg id="gSlab" aria-hidden="true"><polygon class="l"/><polygon class="r"/></svg>`,
   );
   doc.body.insertAdjacentHTML(
     'beforeend',
-    `<canvas id="gFx" aria-hidden="true"></canvas>
+    `<canvas id="gFx" aria-hidden="true"></canvas><canvas id="gAir" aria-hidden="true"></canvas>
     <svg id="gGlass" viewBox="0 0 100 100" aria-hidden="true">${glassSvg()}</svg>
     <div id="gBase">
       <div class="g-plinth">
@@ -418,12 +432,12 @@ export function globeApp(env) {
           <button type="button" class="g-sw" data-g="lift" aria-pressed="false" title="Take the glass off: the whole block, with the time of day"><i></i>whole block</button>
           <button type="button" id="gDrawerBtn" class="g-drawer" aria-expanded="false" aria-controls="gDrawer">how to read · sources</button>
         </div>
-      <p class="g-fine"><b class="g-red">Red</b>: hotter than its own 24-hour average. <b>Shimmer</b>: ground hotter than the air. ${COOL_H} hours of cooling, sped up. Shaking shows the heat; it changes no number.</p>
+      <p class="g-fine"><b class="g-red">Red</b>: hotter than its own 24-hour average. <b>Shimmer and rising air</b>: ground hotter than the air. ${COOL_H} hours of cooling, sped up. Shaking shows the heat; it changes no number.</p>
       </div>
     </div>
     <div id="gDrawer" role="dialog" aria-label="Notes and sources" hidden>
       <div class="hand">How to read the globe</div>
-      <p>At rest each spot shows its <b>24-hour average</b> surface temperature, so the ink is still. A shake jumps to the hour when this piece's ground is hottest (walls and the air peak later). <b>Red</b> shows how much hotter each surface is than its own average; the <b>shimmer</b> is heat haze, over ground hotter than the air.</p>
+      <p>At rest each spot shows its <b>24-hour average</b> surface temperature, so the ink is still. A shake jumps to the hour when this piece's ground is hottest (walls and the air peak later). <b>Red</b> shows how much hotter each surface is than its own average; the <b>shimmer</b> and the strands of <b>rising air</b> are heat haze, over ground hotter than the air; they thin out as it cools.</p>
       <p>Then the model's afternoon runs on, ${COOL_H} hours in ${COOL_S} seconds. Most of the cooling is the sun going down; what the material changes is how fast. Sunlit thin roofs drop first; thick paving, stone and walls lag and stay warm into the evening. <b>Calm means back to its average, not cool:</b> the average includes the night, and at the end much of the ground is still warmer than the air, which is what keeps city nights hot.</p>
       <p class="g-src">Made-up block, calculated temperatures, not measured. <a href="../../references.html">Sources</a> · <button type="button" id="gTerms">terms</button></p>
       <div id="gCards"></div>
@@ -434,9 +448,12 @@ export function globeApp(env) {
   const sky = $('gSky');
   const slab = $('gSlab');
   const fx = $('gFx');
+  const air = $('gAir');
+  const actx = air.getContext('2d');
   const glass = $('gGlass');
   const base = $('gBase');
   const drawer = $('gDrawer');
+  const plinthEl = base.querySelector('.g-plinth');
   const fctx = fx.getContext('2d');
   const sh = doc.createElement('canvas'); // shimmer scratch
   const shc = sh.getContext('2d');
@@ -470,27 +487,57 @@ export function globeApp(env) {
     const narrow = vw < 640;
     // the plinth is about 0.17 D tall; the controls under it need about ctl px
     const ctl = narrow ? 150 : 112;
-    const D = Math.max(220, Math.min(vw - (narrow ? 12 : 40), (vh - ctl - (narrow ? 70 : 30)) / 1.15));
+    const D = Math.max(220, Math.min(vw - (narrow ? 12 : 40), (vh - ctl - (narrow ? 70 : 30)) / 1.12));
     const baseH = Math.max(36, D * 0.12);
-    const top = Math.max(narrow ? 64 : 14, (vh - D * 1.15 - ctl) / 2);
+    const top = Math.max(narrow ? 64 : 14, (vh - D * 1.12 - ctl) / 2);
     const cx = vw / 2;
     const cy = top + D / 2;
-    // fit the piece: its projected width, and its height with the tallest thing on it
+    // fit the piece inside the glass: every corner (ground, tallest top, foot of the cut earth)
+    // within R_IN of the centre, with the front corner standing on the floor at FLOOR_Y
     const [x0, y0, x1, y1] = region;
-    const pw = (x1 - x0 + (y1 - y0)) * ISO_C;
-    const ph = (x1 - x0 + (y1 - y0)) * ISO_S + hMax * ISO_Z;
-    const z = Math.min((D * 0.9) / pw, (D * 0.72) / ph);
-    // centre of the piece's ground diamond a little below the globe's centre
     const P = [(x0 + x1) / 2, (y0 + y1) / 2];
-    // tall pieces (towers) sit lower, so their tops stay inside the glass
-    const ty = cy + D * 0.03 + 0.5 * hMax * ISO_Z * z;
+    const iP = iso(P[0], P[1], 0);
+    const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const slabT = Math.max(8, D * 0.035);
+    const R_IN = D * 0.445;
+    const floorY = cy + D * 0.36;
+    const place = (z) => {
+      const ib = iso(x1, y1, 0);
+      const ty = floorY - slabT - (ib[1] - iP[1]) * z;
+      const pts = [];
+      for (const [x, y] of corners) {
+        for (const h of [0, hMax]) {
+          const q = iso(x, y, h);
+          pts.push([cx + (q[0] - iP[0]) * z, ty + (q[1] - iP[1]) * z]);
+        }
+        const q = iso(x, y, 0);
+        pts.push([cx + (q[0] - iP[0]) * z, ty + (q[1] - iP[1]) * z + slabT]);
+      }
+      return { ty, ok: pts.every(([a, b]) => Math.hypot(a - cx, b - cy) <= R_IN) };
+    };
+    let lo = 0.05;
+    let hi = 30;
+    for (let k = 0; k < 40; k++) {
+      const m = (lo + hi) / 2;
+      if (place(m).ok) lo = m;
+      else hi = m;
+    }
+    const z = lo;
+    const ty = place(z).ty;
     const d = (ty - vh / 2) / (2 * ISO_S * z);
-    G.layout = { vw, vh, D, baseH, top, cx, cy, z, cam: { z, cx: P[0] - d, cy: P[1] - d } };
+    G.layout = { vw, vh, D, baseH, top, cx, cy, z, slabT, floorY, cam: { z, cx: P[0] - d, cy: P[1] - d } };
+    // the plinth: its brass collar (svg y 12 of 60) covers the bottom of the glass, which sits in it
+    const plw = D * 0.7;
+    const plh = plw * 0.3;
+    const bTop = top + D * 0.935 - plh * (12 / 60);
+    G.layout.plinth = { x: cx - plw / 2, y: bTop, w: plw, foot: bTop + plh * (49 / 60) };
     Object.assign(sky.style, { left: `${cx - D / 2}px`, top: `${top}px`, width: `${D}px`, height: `${D}px` });
     Object.assign(glass.style, { left: `${cx - D / 2}px`, top: `${top}px`, width: `${D}px`, height: `${D}px` });
-    const bw = Math.min(vw - 12, Math.max(D * 0.8, 340));
-    Object.assign(base.style, { left: `${cx - bw / 2}px`, top: `${top + D * 0.965}px`, width: `${bw}px` });
-    base.style.setProperty('--pw', `${D * 0.58}px`);
+    sky.style.setProperty('--floor', `${((floorY - top) / D) * 100}%`);
+    air.style.clipPath = `circle(${(D * 0.47).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+    const bw = Math.min(vw - 12, Math.max(D * 0.8, plw, 340));
+    Object.assign(base.style, { left: `${cx - bw / 2}px`, top: `${bTop}px`, width: `${bw}px` });
+    base.style.setProperty('--pw', `${plw}px`);
     base.style.setProperty('--bh', `${baseH}px`);
     base.style.setProperty('--fs', `${clamp(D / 52, 11, 16)}px`);
     S.cam = { ...G.layout.cam };
@@ -512,7 +559,7 @@ export function globeApp(env) {
     fx.style.clipPath = poly;
     // the cut earth under the front edges
     const L = G.layout;
-    const t = Math.max(8, L.D * 0.035);
+    const t = L.slabT;
     const a = scr(x0, y1);
     const b = scr(x1, y1);
     const c = scr(x1, y0);
@@ -547,6 +594,7 @@ export function globeApp(env) {
     const z = mk();
     let sum = 0;
     let warm = 0;
+    const hot = [];
     const put = (L, i, a) => {
       const b = world.bld[i];
       const d = b >= 0 ? L.roofs.get(world.buildings[b].h).data : L.ground.data;
@@ -562,6 +610,7 @@ export function globeApp(env) {
       if (a) put(w, i, a);
       const q = hazeAt(T, i, h);
       if (q > 2) warm++;
+      if (q > 4) hot.push(i, q);
       const b = Math.round(255 * clamp(q / E_HAZE, 0, 1));
       if (b) put(z, i, b);
     }
@@ -573,6 +622,7 @@ export function globeApp(env) {
     flush(HAZE, z);
     fieldKey = key;
     G.warm = warm / Math.max(1, st.cells.length);
+    G.hot = hot;
     return sum / Math.max(1, st.cells.length);
   };
   /** Draw the cell images onto ctx under the camera (device px), alpha a. */
@@ -601,7 +651,7 @@ export function globeApp(env) {
     if (!G.on) return;
     const t = now();
     G.power = clamp(p, 0.2, 1);
-    G.rate += (G.tilt >= 0 ? -1 : 1) * kick * 9;
+    G.rate += (G.tilt >= 0 ? -1 : 1) * kick * 3;
     if (t - G.lastShake < 0.6 && G.phase !== 'rest') return;
     G.lastShake = t;
     G.phase = 'shake';
@@ -633,16 +683,18 @@ export function globeApp(env) {
     d.tl = t;
     d.dist += Math.abs(dx);
     d.last = e.clientX;
-    G.tilt = clamp((e.clientX - d.x) / (G.layout.D * 1.2), -0.25, 0.25);
-    G.rate = 0;
+    const tilt = TILT_MAX * Math.tanh((e.clientX - d.x) / (G.layout.D * 0.6));
+    // keep the tilt's speed, so a release throws it
+    G.rate = 0.6 * G.rate + 0.4 * ((tilt - G.tilt) / dt);
+    G.tilt = tilt;
     if (!d.shook && d.dist > G.layout.D * 0.35 && d.v > 0.8) {
       d.shook = true;
       shake(0, clamp(d.v / 4, 0.2, 1));
     }
   });
   const endDrag = () => {
-    if (G.drag && Math.abs(G.tilt) > 0.03) sound.thud();
     G.drag = null;
+    G.rate = clamp(G.rate, -1, 1);
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
@@ -653,7 +705,7 @@ export function globeApp(env) {
     e.stopImmediatePropagation();
     shake(0.26, 1);
     setTimeout(() => {
-      G.rate += (G.tilt >= 0 ? -1 : 1) * 0.22 * 9;
+      G.rate += (G.tilt >= 0 ? -1 : 1) * 0.13 * 3;
     }, 220);
   }, true);
   // phones: shake the phone (iOS asks once, on a tap of the shake knob)
@@ -728,6 +780,59 @@ export function globeApp(env) {
   // ---- per frame ----------------------------------------------------------------------
   let lastT = now();
   let lastClock = '';
+  // ---- rising heat: wavy strands of warm air leave hot ground and fade as they rise -----
+  // (no particles: what rises is the haze itself; how many and how strong follows the
+  // ground's excess over the air, so they thin out as the model cools)
+  const wisps = [];
+  const rnd = makeRng(1789); // seeded, like every other drawing on the page
+  let spawnAcc = 0;
+  const stepAir = (t, dt) => {
+    const dpr = R.dpr;
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    actx.clearRect(0, 0, air.width, air.height);
+    if (reduce) return;
+    const L = G.layout;
+    const hot = G.hot ?? [];
+    const n = hot.length / 2;
+    if (n && G.haze > 0.01 && G.phase !== 'rest') {
+      spawnAcc += dt * 40 * G.haze * Math.min(1, n / 120) * (G.phase === 'shake' ? 2.5 : 1);
+      while (spawnAcc >= 1) {
+        spawnAcc -= 1;
+        const k = Math.floor(rnd() * n);
+        const i = hot[2 * k];
+        const q = hot[2 * k + 1];
+        const b = world.bld[i];
+        const h = b >= 0 ? world.buildings[b].h : 0;
+        const [sx, sy] = scr((i % N) * world.cell + world.cell / 2, Math.floor(i / N) * world.cell + world.cell / 2, h);
+        wisps.push({ x: sx, y: sy, age: 0, life: 1.6 + rnd() * 1.4, a: clamp(q / E_HAZE, 0.15, 1), ph: rnd() * 6.3, len: L.D * (0.05 + 0.05 * rnd()) });
+      }
+    } else spawnAcc = 0;
+    for (let k = wisps.length - 1; k >= 0; k--) {
+      const w = wisps[k];
+      w.age += dt;
+      w.y -= L.D * 0.11 * dt;
+      if (w.age >= w.life) wisps.splice(k, 1);
+    }
+    actx.lineCap = 'round';
+    for (const w of wisps) {
+      const f = w.age / w.life;
+      const al = w.a * Math.sin(Math.PI * f) * 0.55;
+      if (al < 0.01) continue;
+      actx.strokeStyle = `rgba(178,74,46,${al.toFixed(3)})`;
+      actx.lineWidth = 1.1 * dpr;
+      actx.beginPath();
+      const segs = 10;
+      for (let j = 0; j <= segs; j++) {
+        const u = j / segs;
+        const yy = w.y - u * w.len;
+        const xx = w.x + (2 + 6 * f) * Math.sin(w.ph + u * 5 + t * 3.1);
+        if (j) actx.lineTo(xx * dpr, yy * dpr);
+        else actx.moveTo(xx * dpr, yy * dpr);
+      }
+      actx.stroke();
+    }
+  };
+
   const frame = () => {
     const t = now();
     const dt = Math.min(0.05, t - lastT);
@@ -737,16 +842,32 @@ export function globeApp(env) {
       return;
     }
     if (fx.width !== canvas.width || fx.height !== canvas.height) {
-      fx.width = sh.width = mk.width = canvas.width;
-      fx.height = sh.height = mk.height = canvas.height;
+      fx.width = sh.width = mk.width = air.width = canvas.width;
+      fx.height = sh.height = mk.height = air.height = canvas.height;
     }
     // tilt: the spring unless the pointer holds it
-    if (!G.drag) [G.tilt, G.rate] = springStep(G.tilt, G.rate, dt);
+    if (!G.drag) {
+      const was = G.tilt;
+      [G.tilt, G.rate] = springStep(G.tilt, G.rate, dt, 110, 0.35);
+      if (Math.abs(G.tilt) > TILT_MAX) {
+        G.tilt = Math.sign(G.tilt) * TILT_MAX;
+        G.rate *= -0.3;
+      }
+      // the lifted foot comes back down on the table
+      if (was * G.tilt < 0 && Math.abs(G.rate) > 0.25) {
+        sound.thud();
+        G.land = t;
+      }
+    }
     const L = G.layout;
-    const tr = Math.abs(G.tilt) > 1e-4 ? `rotate(${(G.tilt * 57.3).toFixed(2)}deg)` : '';
-    const origin = `${L.cx}px ${L.top + L.D * 0.95}px`;
-    for (const el of [canvas, fx, sky, glass, slab]) {
-      el.style.transformOrigin = origin;
+    // one rigid body: glass, contents and plinth rock together on the plinth's foot on the side they tip to
+    const Pl = L.plinth;
+    const px = L.cx + Math.sign(G.tilt || 1) * Pl.w * 0.46;
+    const py = Pl.foot;
+    const settle = G.land && t - G.land < 0.08 ? ' translateY(1px)' : '';
+    const tr = Math.abs(G.tilt) > 1e-4 || settle ? `rotate(${(G.tilt * 57.3).toFixed(2)}deg)${settle}` : '';
+    for (const [el, ox, oy] of [[canvas, 0, 0], [fx, 0, 0], [air, 0, 0], [slab, 0, 0], [sky, L.cx - L.D / 2, L.top], [glass, L.cx - L.D / 2, L.top], [plinthEl, Pl.x, Pl.y]]) {
+      el.style.transformOrigin = `${(px - ox).toFixed(1)}px ${(py - oy).toFixed(1)}px`;
       el.style.transform = tr;
     }
     // phase clock
@@ -831,6 +952,7 @@ export function globeApp(env) {
         fctx.restore();
       }
     }
+    stepAir(t, dt);
     sound.level(clamp(meanEx / 10, 0, 1) * G.heat + 0.15);
     // thermometer and clock
     const T = mainView().thermal;
@@ -865,7 +987,7 @@ export function globeApp(env) {
     S.hour = peak();
     if (!reduce) {
       setTimeout(() => {
-        G.rate += 0.9;
+        G.rate += 0.3;
         $('gShake').classList.add('g-hint');
       }, 900);
       setTimeout(() => $('gShake').classList.remove('g-hint'), 4200);
