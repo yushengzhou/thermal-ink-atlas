@@ -15,7 +15,8 @@ By [@yushengzhou](https://github.com/yushengzhou)
 </p>
 
 Twelve hand-inked city blocks show where a city gets hot on a heat-wave day, and where it stays cooler.
-Slide through the day, switch on the heat view, and see the asphalt, the shade, the water and the night.
+Move a brass magnifier over the ink drawing to see the heat under it, turn the sun around a paper dial,
+and see the asphalt, the shade, the water and the night.
 
 Every block is made up, not a real place. Its temperatures are calculated by a simple model fed with
 published measurements; they are not measured.
@@ -27,9 +28,26 @@ published measurements; they are not measured.
   (for example `cities/asphalt-park/index.html`). Each block is one file of under 500 KB
   that needs no internet and no install.
 
+## The loupe
+
+Each block opens as a black-and-white ink drawing with a magnifier on it.
+
+- **The lens** shows the heat view of the spot under it, 1.15 times larger. Its colours are how much hotter
+  or cooler each surface is than the air. Over ground hotter than the air the lines shimmer and thin strands
+  of warm air rise; both follow that same difference, so they die down where the ground has cooled.
+- **The card** beside the lens gives the surface under the crosshair: its °C and how far it is above or
+  below the air. **Click** (or the **pin** button) to pin a spot; the card then says how much hotter or
+  cooler the lens is than your last pin. Up to three pins; click a pin to remove it.
+- **Three faint dots** mark the block's hottest surface at 3 pm, its coolest at 3 pm and the one still most
+  above the air at 10 pm, found in the model. With the crosshair on a dot the card says why, in one sentence.
+- **The dial** at the lower left sets the time: drag the sun from 6:00 to 23:00, or flick it.
+- The block's own switches are stamps beside the dial. **details** on the card opens the full heat card.
+
+`?loupe=0` opens the plain map with the slider (the keys below work in both).
+
 ## Keys and buttons
 
-Every key also has a button on the page.
+Every key also has a button on the page (on the plain map).
 
 | Key or button | Does |
 |---|---|
@@ -231,7 +249,7 @@ MIT, see [`LICENSE`](LICENSE).
 </p>
 
 热墨城市图集用十二个手绘街区，展示热浪中的一天里城市哪里会变热、哪里能保持凉爽。
-拖动时间、打开热力视图，就能看到沥青、树荫、水面和夜晚各自的变化。
+用一枚黄铜放大镜在墨线图上看热，在纸面日晷上拨动太阳，就能看到沥青、树荫、水面和夜晚各自的变化。
 
 所有街区都是虚构的，并非真实地点。图中的温度由一个简化模型根据已发表的测量数据计算得出，并非实测。
 
@@ -241,9 +259,24 @@ MIT, see [`LICENSE`](LICENSE).
 - **离线：** 下载本仓库，双击任意 `cities/<街区>/index.html`（例如 `cities/asphalt-park/index.html`）。
   每个街区都是一个不到 500 KB 的独立文件，无需联网，也无需安装。
 
+## 放大镜
+
+每个街区打开时是一张黑白墨线图，上面有一枚放大镜。
+
+- **镜片**里显示放大 1.15 倍的热力视图，颜色表示地表比气温高或低多少。地面比空气热的地方，墨线会微微扭动，
+  还有细细的热气升起；两者都按同一个温差计算，地面凉下来后就会消失。
+- 镜片旁的**卡片**写着准星下地表的温度，以及比气温高或低多少度。**点击**（或按 **pin**）可钉下这个点，
+  之后卡片会显示镜片处比最近一个图钉热或凉多少度。最多三个图钉，点图钉可去掉。
+- **三个淡淡的小点**分别标出模型算出的下午 3 点最烫、下午 3 点最凉、晚上 10 点仍比气温高得最多的地方。
+  准星对准小点时，卡片会用一句话解释原因。
+- 左下角的**日晷**用来拨时间：拖动太阳，范围 6:00 到 23:00，也可以轻甩。
+- 各街区自己的开关做成了日晷旁的印章。卡片上的 **details** 可打开完整的热力卡片。
+
+`?loupe=0` 打开原来带滑块的平面地图（下面的按键两种模式都能用）。
+
 ## 按键与按钮
 
-每个按键在页面上都有对应的按钮。
+每个按键在页面上都有对应的按钮（平面地图模式下）。
 
 | 按键或按钮 | 作用 |
 |---|---|

@@ -1,4 +1,4 @@
-// Author badge: a small "Author" pill in the top-right corner that opens a card
+// Author badge: a small "Author" seal (vermilion square around the avatar, serif label) in the top-right corner that opens a card
 // with the author's GitHub handle and the source repository. One file shared by
 // every page: the gallery loads it with <script src>, the offline pages
 // (references.html and the block pages) get it inlined by their build scripts.
@@ -15,10 +15,10 @@
   const css = `
 .ab{position:absolute;top:12px;right:16px;z-index:30;font:13px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#2b2621}
 .ab.map{position:fixed;top:18px;right:318px}
-.ab-btn{display:flex;align-items:center;gap:6px;margin:0;padding:2px 10px 2px 2px;font:inherit;color:inherit;background:rgba(251,247,238,.94);border:1.5px solid #2b2621;border-radius:999px;box-shadow:2px 2px 0 rgba(43,38,33,.16);cursor:pointer}
-.ab-btn:hover,.ab-btn[aria-expanded="true"]{background:#2b2621;color:#fbf7ee}
-.ab-btn:focus-visible{outline:2px solid #9a4a33;outline-offset:2px}
-.ab-btn img{display:block;width:24px;height:24px;border-radius:50%;border:1px solid #2b2621;image-rendering:pixelated;background:#fbf7ee}
+.ab-btn{display:flex;flex-direction:row-reverse;align-items:center;gap:7px;margin:0;padding:0;font:italic 14px/1.2 inherit;font-family:inherit;color:#2b2621;background:none;border:0;cursor:pointer}
+.ab-btn:hover,.ab-btn[aria-expanded="true"]{text-decoration:underline;text-decoration-color:#a8321f;text-underline-offset:3px}
+.ab-btn:focus-visible{outline:2px solid #9a4a33;outline-offset:3px}
+.ab-btn img{display:block;width:24px;height:24px;padding:2px;border:1.3px solid #a8321f;border-radius:2px 3px 2px 3px;box-shadow:0 0 0 1.5px #fbf7ee,0 0 0 2.4px rgba(168,50,31,.55);image-rendering:pixelated;background:#fbf7ee;filter:grayscale(1) contrast(1.1);transform:rotate(-3deg)}
 .ab-card{position:absolute;right:0;top:calc(100% + 6px);width:230px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:10px 12px;background:#fbf7ee;border:1.5px solid #2b2621;border-radius:4px 10px 5px 9px;box-shadow:3px 4px 0 rgba(43,38,33,.2)}
 .ab-card[hidden]{display:none}
 .ab-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:baseline}
