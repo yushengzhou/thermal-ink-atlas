@@ -17,7 +17,8 @@ after(async () => {
 /** Open a block in loupe mode and wait until the lens is up. */
 async function openLoupe(city = 'hutong', q = '', opts = {}) {
   const o = await open(browser, `loupe=1${q ? `&${q}` : ''}`, { city, ...opts });
-  await o.page.waitForFunction(() => document.body.classList.contains('lp-ready') && window.atlas.loupe.marks().length === 3, null, { timeout: 30000 });
+  // on a slow machine the heat tiles under the lens can still be baking: wait for the first reading
+  await o.page.waitForFunction(() => document.body.classList.contains('lp-ready') && window.atlas.loupe.marks().length === 3 && window.atlas.loupe.state().read, null, { timeout: 30000 });
   return o;
 }
 
@@ -35,8 +36,8 @@ test('loupe is the default: drawing in black and white, no slider bar, lens and 
   assert.equal(r.bar, 'none');
   assert.equal(r.dial, true);
   await page.waitForFunction(() => getComputedStyle(document.getElementById('lpLens')).opacity === '1');
-  // the lens itself is in colour: its pixels are the heat view
-  const sat = await page.evaluate(() => {
+  // the lens itself is in colour: its pixels are the heat view (waits while tiles bake on a slow machine)
+  const sat = () => {
     const c = document.getElementById('lpCv');
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let s = 0;
@@ -47,8 +48,10 @@ test('loupe is the default: drawing in black and white, no slider bar, lens and 
       n++;
     }
     return s / n;
-  });
-  assert.ok(sat > 30, `lens saturation ${sat}`);
+  };
+  await page.waitForFunction(`(${sat.toString()})() > 30`, null, { timeout: 30000 }).catch(() => {});
+  const s = await page.evaluate(`(${sat.toString()})()`);
+  assert.ok(s > 30, `lens saturation ${s}`);
   assert.deepEqual(requests, []);
   assert.deepEqual(errors, []);
   await context.close();
