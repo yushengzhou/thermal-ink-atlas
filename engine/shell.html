@@ -96,10 +96,14 @@
   :is(#lpLens, #lpFrame, #lpCard, #lpDialBox, #lpPins, #lpMarks, #lpHelp)[hidden] { display: none !important; }
   body.loupe:not(.thermal) #atlas { filter: grayscale(1) sepia(.1) contrast(1.04); }
   body.loupe #bar, body.loupe:not(.thermal) #legend { display: none; }
-  @media (pointer: fine) { body.loupe.lp-ready:not(.thermal) #atlas { cursor: none; } }
+  body.lp-grab, body.lp-grab #atlas { cursor: grabbing !important; }
+  body.loupe #card { z-index: 9; }
   #lpLens, #lpFrame { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s; }
   body.lp-ready:not(.thermal) :is(#lpLens, #lpFrame) { opacity: 1; }
   #lpLens { border-radius: 50%; overflow: hidden; box-shadow: 3px 6px 14px rgba(60,44,24,.28); }
+  body.lp-ready:not(.thermal) #lpLens { pointer-events: auto; cursor: grab; touch-action: none; }
+  #lpGrip { position: fixed; left: 0; top: 0; z-index: 6; width: 92px; height: 22px; transform-origin: 0 50%; cursor: grab; touch-action: none; }
+  body:not(.lp-ready) #lpGrip, body.thermal #lpGrip, #lpGrip[hidden] { display: none; }
   #lpCv { display: block; width: 100%; height: 100%; }
   #lpScale { position: absolute; left: 16%; right: 16%; bottom: 8%; display: flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 8px; background: rgba(43,38,33,.55); font-size: 11px; color: #fbf7ee; }
   #lpScBar { flex: 1; height: 5px; border: 1px solid rgba(251,247,238,.8); border-radius: 3px; }
@@ -110,6 +114,13 @@
   #lpCard .t { font-style: italic; font-size: 17px; line-height: 1.2; padding-right: 10px; }
   #lpCard .v { color: #a8321f; font-size: 15px; margin-top: 3px; }
   #lpCard .a { font-size: 12px; opacity: .7; }
+  #lpCard .ba { font-size: 12.5px; margin-top: 3px; color: #3f6e6a; }
+  #lpCard .ba:empty, #lpCard .cv:empty { display: none; }
+  #lpCard .cv { margin-top: 5px; cursor: pointer; }
+  #lpCard .cv svg { display: block; width: 100%; height: auto; }
+  #lpCard .cv .k { display: block; font-size: 10.5px; opacity: .65; }
+  #lpCard .cv .k b { display: inline-block; width: 12px; height: 0; margin: 0 3px 3px 0; border-top: 1.5px solid #a8321f; }
+  #lpCard .cv .k b.a { border-top: 1px dashed #2b2621; margin-left: 6px; }
   #lpCard .c { font-size: 12.5px; margin-top: 3px; }
   #lpCard .c:empty, #lpCard .w:empty { display: none; }
   #lpCard .w { font-size: 12px; font-style: italic; opacity: .82; margin-top: 4px; border-top: 1px dashed rgba(43,38,33,.4); padding-top: 4px; }
@@ -118,8 +129,9 @@
   #lpPins, #lpMarks { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
   .lp-pin { position: absolute; transform: translate(-4px, -100%); display: flex; align-items: flex-end; gap: 3px; padding: 0; border: 0; background: none; font: 11px/1.2 inherit; font-family: inherit; color: #2b2621; cursor: pointer; pointer-events: auto; }
   .lp-pin i { width: 8px; height: 16px; background: radial-gradient(circle at 50% 4px, #a8321f 3.5px, transparent 4px), linear-gradient(90deg, transparent 3.4px, #2b2621 3.4px, #2b2621 4.6px, transparent 4.6px) 0 6px / 8px 10px no-repeat; }
+  .lp-pin.l { flex-direction: row-reverse; transform: translate(calc(-100% + 4px), -100%); }
   .lp-pin span { background: rgba(246,239,223,.92); border: 1px solid rgba(168,50,31,.6); padding: 0 4px; border-radius: 2px; white-space: nowrap; margin-bottom: 9px; }
-  .lp-mark { position: absolute; width: 12px; height: 12px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1.5px solid #a8321f; background: rgba(168,50,31,.3); box-shadow: 0 0 0 3px rgba(246,239,223,.6); animation: lpBreath 2.8s ease-in-out infinite; }
+  .lp-mark { position: absolute; padding: 0; cursor: pointer; pointer-events: auto; width: 12px; height: 12px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1.5px solid #a8321f; background: rgba(168,50,31,.3); box-shadow: 0 0 0 3px rgba(246,239,223,.6); animation: lpBreath 2.8s ease-in-out infinite; }
   .lp-mark[data-kind="cool"] { background: rgba(63,110,106,.3); }
   .lp-mark[data-kind="cool"] { border-color: #3f6e6a; }
   .lp-mark[data-kind="slow"] { background: rgba(43,38,33,.3); border-color: #2b2621; }
@@ -127,21 +139,25 @@
   @keyframes lpBreath { 0%, 100% { opacity: .4; transform: scale(.85); } 50% { opacity: .95; transform: scale(1.15); } }
   @media (prefers-reduced-motion: reduce) { .lp-mark { animation: none; opacity: .6; } }
   #lpDialBox { position: fixed; left: 14px; bottom: 12px; z-index: 6; width: 196px; height: 196px; transform-origin: 0 100%; }
-  #lpDialBox svg { display: block; cursor: grab; touch-action: none; }
+  #lpDialBox svg { display: block; cursor: grab; touch-action: none; border-radius: 50%; }
+  #lpDialBox svg:focus-visible { outline: 2px solid #a8321f; outline-offset: -4px; }
   #lpDialBox .lp-nums text { font: 11px Georgia, serif; fill: #2b2621; text-anchor: middle; }
   #lpClock { position: absolute; left: 0; right: 0; top: 76px; text-align: center; font: italic 26px/1 Georgia, "Iowan Old Style", serif; pointer-events: none; }
   #lpDialBox .lp-sub { position: absolute; left: 0; right: 0; top: 108px; text-align: center; font-size: 11px; font-style: italic; line-height: 1.35; opacity: .7; pointer-events: none; }
   #lpHelp { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; font-size: 12.5px; padding: 1px 8px; background: rgba(246,240,226,.85); color: rgba(43,38,33,.75); pointer-events: none; white-space: nowrap; }
   /* block toggles as ink stamps beside the dial */
-  body.loupe .blockpanel { left: 222px; bottom: 18px; background: none; border: 0; box-shadow: none; }
+  body.loupe .blockpanel { left: 222px; bottom: 18px; max-height: calc(100vh - 200px); overflow: auto; background: none; border: 0; box-shadow: none; }
+  body.loupe .blockpanel button[aria-pressed]::after { content: ' · off'; font-size: .85em; opacity: .7; }
+  body.loupe .blockpanel button[aria-pressed="true"]::after { content: ' · on'; opacity: 1; font-weight: bold; }
   body.loupe .blockpanel :is(summary, .hand, label, span) { background: rgba(246,240,226,.85); padding: 0 3px; width: fit-content; }
   body.loupe .blockpanel .measures { border-top: 0; }
+  body.loupe .blockpanel .measures > .hand { background: none; }
   body.loupe .blockpanel button { border: 1.6px solid #a8321f; color: #a8321f; background: rgba(246,240,226,.92); border-radius: 2px 5px 3px 4px; font-variant: small-caps; letter-spacing: .03em; transform: rotate(-1.5deg); }
   body.loupe .blockpanel button:nth-child(even) { transform: rotate(1.2deg); }
   body.loupe .blockpanel button[aria-pressed="true"] { background: rgba(168,50,31,.14); box-shadow: inset 0 0 0 2px rgba(168,50,31,.35); color: #8a2414; }
   body.loupe .blockpanel input[type=range] { accent-color: #a8321f; }
   .noui :is(#lpDialBox, #lpHelp, #lpCard, #lpMarks) { display: none !important; }
-  @media (max-width:700px){#lpDialBox{transform:scale(.68);left:6px;bottom:6px}#lpHelp{display:none}#lpCard{left:6px !important;right:6px;width:auto;top:auto !important;bottom:150px}body.loupe .blockpanel{left:6px;bottom:auto;top:92px}}
+  @media (max-width:700px){#lpDialBox{transform:scale(.68);left:6px;bottom:6px}#lpHelp{display:none}#lpCard{left:6px !important;right:6px;width:auto;top:auto !important;bottom:150px;z-index:4}#lpCard .cv{display:none}body.loupe .blockpanel{left:6px;bottom:auto;top:92px}}
 </style>
 </head>
 <body>

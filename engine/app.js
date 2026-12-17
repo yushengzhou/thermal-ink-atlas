@@ -138,7 +138,8 @@ export function boot(scene, root = document) {
   // hutong block (block 5): the evening splash, ?splash=0|1 (default on); its page parts are a block plugin (hutui.js htApp)
   const htMode = isHutong(scene);
   let htSet = null;
-  const htSplash0 = q.get('splash') !== '0';
+  // the 19:00 splash: on at load on the plain map, off in the loupe (its stamp turns it on); ?splash= sets it
+  const htSplash0 = q.has('splash') ? q.get('splash') !== '0' : q.get('loupe') === '0';
   // car park block (block 6): its page parts live in its own module (pkui.js pkApp: a block plugin, see blk below)
   const pkMode = isParking(scene);
   let pkSet = null;
@@ -877,7 +878,7 @@ export function boot(scene, root = document) {
     S.since = S.frame - Math.round((S.thermal ? m : 1 - m) * FADE);
     syncUi();
   };
-  lp = loupeApp({ scene, root, canvas, S, R, viewAt: (x) => viewAt(x), draw: () => draw(), setHour: (h, s) => setHour(h, s), pick: (x, y) => pick(x, y), cardData: (p) => cardData(p), showCard: (p, x, y) => showCard(p, x, y), mats: thermal.info.mats ?? MATERIALS, dtStops: DT_STOPS, dtRgb });
+  lp = loupeApp({ scene, root, canvas, S, R, viewAt: (x) => viewAt(x), views: () => onScreen(), draw: () => draw(), setHour: (h, s) => setHour(h, s), pick: (x, y) => pick(x, y), cardData: (p) => cardData(p), showCard: (p, x, y) => showCard(p, x, y), mats: thermal.info.mats ?? MATERIALS, dtStops: DT_STOPS, dtRgb, retro: !!retro });
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT' && e.key !== 't' && e.key !== 'T') return;
     const k = e.key;
@@ -903,6 +904,8 @@ export function boot(scene, root = document) {
     }
     else if (k === '+' || k === '=') zoomBy(1);
     else if (k === '-' || k === '_') zoomBy(-1);
+    // the loupe: left / right move the time by a quarter hour (the map does not pan from the keyboard there)
+    else if (S.loupe && lp && (k === 'ArrowLeft' || k === 'ArrowRight')) lp.stepHour(k === 'ArrowLeft' ? -0.25 : 0.25);
     else if (k.startsWith('Arrow')) {
       const d = 40 / S.cam.z;
       const v = { ArrowLeft: [-d, d], ArrowRight: [d, -d], ArrowUp: [-d, -d], ArrowDown: [d, d] }[k];
@@ -1069,6 +1072,9 @@ export function boot(scene, root = document) {
           after: mean(15, a.thermal),
           beforeMat: (b.thermal.info.mats ?? MATERIALS)[p.kind === 'building' ? b.world.buildings[p.B.index].roof : b.scene.ground[b.world.parcelAt(p.x, p.y)].mat].name,
           afterMat: (a.thermal.info.mats ?? MATERIALS)[p.kind === 'building' ? a.world.buildings[p.B.index].roof : a.scene.ground[a.world.parcelAt(p.x, p.y)].mat].name,
+          // the same two at the hour shown (the loupe's card)
+          beforeNow: mean(h, b.thermal),
+          afterNow: mean(h, a.thermal),
           tmrtBefore: tmrtCell !== null ? b.thermal.tmrt(tmrtCell, 15) : null,
           tmrtAfter: tmrtCell !== null ? a.thermal.tmrt(tmrtCell, 15) : null,
         };
@@ -1096,7 +1102,7 @@ export function boot(scene, root = document) {
       : null;
     // a block plugin's own heat-card numbers (block 5: water on a splashed cell; block 6: G and the car share)
     const blkInfo = blk && cells.length ? blk.cardInfo(cells, tmrtCell, h, leaf, thermal) : null;
-    return {
+    const out = {
       title,
       state: view.id,
       compare,
@@ -1130,6 +1136,9 @@ export function boot(scene, root = document) {
       dryEf: m.dry ? m.dry.ef.value : null,
       dryMu: m.dry ? m.dry.mu.value : null,
     };
+    // surface and air temperature at any hour (the loupe's day curve); not enumerable, so the API's copies stay plain data
+    Object.defineProperties(out, { tsAt: { value: ts }, airAt: { value: (hh) => thermal.air(hh) } });
+    return out;
   }
 
   /** A source key with its text, the key linking to this block's group on the references page (#29 item 5). */

@@ -35,13 +35,19 @@ Each block opens as a black-and-white ink drawing with a magnifier on it.
 - **The lens** shows the heat view of the spot under it, 1.15 times larger. Its colours are how much hotter
   or cooler each surface is than the air. Over ground hotter than the air the lines shimmer and thin strands
   of warm air rise; both follow that same difference, so they die down where the ground has cooled.
-- **The card** beside the lens gives the surface under the crosshair: its °C and how far it is above or
-  below the air. **Click** (or the **pin** button) to pin a spot; the card then says how much hotter or
-  cooler the lens is than your last pin. Up to three pins; click a pin to remove it.
-- **Three faint dots** mark the block's hottest surface at 3 pm, its coolest at 3 pm and the one still most
-  above the air at 10 pm, found in the model. With the crosshair on a dot the card says why, in one sentence.
-- **The dial** at the lower left sets the time: drag the sun from 6:00 to 23:00, or flick it.
-- The block's own switches are stamps beside the dial. **details** on the card opens the full heat card.
+- **Move the lens** by dragging its glass or handle, or click the map to set it there. Dragging anywhere
+  else pans the map (the lens moves with it), and the lens stays put while you use the card or the dial.
+- **The card** beside the lens gives the surface under the crosshair: its °C, how far it is above or below
+  the air, and a small day curve (click it to set the time). On the retrofit block it also gives Before and
+  After. **pin** keeps the spot with its time and value; the card then compares the lens with your last pin.
+  At another hour it compares how far each is above the air, since the air has changed too.
+  Up to three pins; click a pin to remove it.
+- **Three faint dots** mark the block's hottest surface at 3 pm, its coolest at 3 pm and the one still
+  furthest above the air at 10 pm, found in the model. Click a dot to go there at its hour; the card says why.
+- **The dial** at the lower left sets the time: drag the sun from 6:00 to 23:00, flick it, or use ← →
+  (a quarter hour each).
+- The block's own switches are stamps beside the dial, marked on or off. In the loupe the hutong splash
+  starts off; turning it on goes to 19:30. **details** on the card opens the full heat card.
 
 `?loupe=0` opens the plain map with the slider (the keys below work in both).
 
@@ -265,12 +271,15 @@ MIT, see [`LICENSE`](LICENSE).
 
 - **镜片**里显示放大 1.15 倍的热力视图，颜色表示地表比气温高或低多少。地面比空气热的地方，墨线会微微扭动，
   还有细细的热气升起；两者都按同一个温差计算，地面凉下来后就会消失。
-- 镜片旁的**卡片**写着准星下地表的温度，以及比气温高或低多少度。**点击**（或按 **pin**）可钉下这个点，
-  之后卡片会显示镜片处比最近一个图钉热或凉多少度。最多三个图钉，点图钉可去掉。
+- **移动镜片**：拖动镜片或手柄，或者点一下地图让镜片跳过去。拖其它地方是平移地图（镜片跟着地图走）；操作卡片或日晷时镜片不动。
+- 镜片旁的**卡片**写着准星下地表的温度、比气温高或低多少度，以及一条全天小曲线（点曲线可调时间）。
+  改造街区还会显示改造前后的对比。按 **pin** 钉下这个点，连同当时的时刻和温度；之后卡片会把镜片处和最近一个图钉比较；时刻不同时，比较的是各自比气温高多少。
+  最多三个图钉，点图钉可去掉。
 - **三个淡淡的小点**分别标出模型算出的下午 3 点最烫、下午 3 点最凉、晚上 10 点仍比气温高得最多的地方。
-  准星对准小点时，卡片会用一句话解释原因。
-- 左下角的**日晷**用来拨时间：拖动太阳，范围 6:00 到 23:00，也可以轻甩。
-- 各街区自己的开关做成了日晷旁的印章。卡片上的 **details** 可打开完整的热力卡片。
+  点小点会跳到那里和对应时刻，卡片会说明原因。
+- 左下角的**日晷**用来拨时间：拖动太阳（6:00 到 23:00）、轻甩，或按 ← →（每次一刻钟）。
+- 各街区自己的开关做成了日晷旁的印章，标明开或关。放大镜模式下胡同泼水默认关闭，打开后跳到 19:30。
+  卡片上的 **details** 可打开完整的热力卡片。
 
 `?loupe=0` 打开原来带滑块的平面地图（下面的按键两种模式都能用）。
 
