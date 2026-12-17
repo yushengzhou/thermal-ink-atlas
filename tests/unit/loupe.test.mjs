@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { SCENE } from '../../cities/asphalt-park/scene.js';
 import { MATERIALS } from '../../engine/materials.js';
 import { base } from '../../scripts/regions.mjs';
-import { hazeAt, hourToAngle, angleToHour, DIAL_LO, DIAL_HI, compareLine, airLine, insight, findMarks, cellMaterial, MARK_H } from '../../engine/loupe.js';
+import { hazeAt, hourToAngle, angleToHour, DIAL_LO, DIAL_HI, compareLine, airLine, insight, markNote, findMarks, cellMaterial, MARK_H } from '../../engine/loupe.js';
 
 const { world: W, model: T } = base();
 
@@ -37,11 +37,13 @@ test('readout wording', () => {
   assert.equal(airLine(-2.2), '2° below the air');
   const pin = { n: 1, name: 'courtyard paving', ts: 58 };
   assert.equal(compareLine(34.2, pin), '24° cooler than pin 1 (courtyard paving)');
-  assert.equal(compareLine(60.4, pin), '2° hotter than pin 1 (courtyard paving)');
-  assert.equal(compareLine(58.3, pin), 'same as pin 1 (courtyard paving)');
+  assert.equal(compareLine(62.4, pin), '4° hotter than pin 1 (courtyard paving)');
+  assert.equal(compareLine(60.4, pin), 'about the same as pin 1 (courtyard paving)');
   assert.match(insight('hot', { alpha: 0.12, sunlit: true }), /reflects only 12%/);
-  assert.match(insight('cool', { wet: false, sunlit: false }), /shade/);
-  assert.match(insight('slow', { svf: 0.35 }), /35% open sky/);
+  assert.match(insight('cool', { wet: false, sunlit: false, dAir: 5.6 }), /^In shade: .* only 6° above the air/);
+  assert.match(insight('slow', { svf: 0.35 }), /35% open sky .* leaves slowly/);
+  assert.match(insight('hot', { alpha: 0.12, sunlit: true, glass: 300 }), /reflected off the glass/);
+  assert.equal(markNote({ kind: 'hot', hour: 15, ts: 68.6, dAir: 33.6, text: 'In full sun.' }), 'At 15:00 the hottest surface here (69 °C, +34° over the air). In full sun.');
 });
 
 test('the three marks: hottest and coolest at 15:00, most above the air at 22:00, 25 m apart, off the border', () => {
@@ -63,6 +65,7 @@ test('the three marks: hottest and coolest at 15:00, most above the air at 22:00
   assert.ok(hot.ts - cool.ts > 10, `${hot.ts} vs ${cool.ts}`);
   assert.ok(slow.dAir > 0);
   for (const a of marks) for (const b of marks) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 25 - 1e-6);
+  assert.ok(Math.hypot(slow.x - hot.x, slow.y - hot.y) >= 60 - 1e-6);
   for (const m of marks) {
     assert.equal(m.name, cellMaterial(W, SCENE, MATERIALS, m.i).name);
     assert.ok(m.text.length > 20);

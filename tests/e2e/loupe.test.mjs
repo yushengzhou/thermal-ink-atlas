@@ -63,8 +63,8 @@ test('the reading under the crosshair is the model\'s surface temperature and it
   });
   assert.equal(r.hour, 15);
   assert.ok(Math.abs(r.read.ts - r.hot.ts) < 1e-6, `${r.read.ts} vs ${r.hot.ts}`);
-  assert.match(r.card.temp, new RegExp(`^${Math.round(r.hot.ts)} °C · \\+${Math.round(r.hot.dAir)}° over the air$`));
-  assert.match(r.card.why, /^hottest at 15:00: /);
+  assert.match(r.card.temp, new RegExp(`^${Math.round(r.hot.ts)} °C surface · \\+${Math.round(r.hot.dAir)}° over the air$`));
+  assert.match(r.card.why, /^At 15:00 the hottest surface here /);
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -15,12 +15,13 @@ import { quantHour } from './render.js';
 
 export const ZOOM = 1.15; // optical magnification inside the lens
 export const E_HAZE = 25; // surface minus air (K) for the full shimmer
-export const HAZE_MIN = 4; // K: below this no strands rise
+export const HAZE_MIN = 8; // K: below this no strands rise (microclimate review: a +6 K courtyard should not look like a +34 K lane)
 export const SHIMMER_PX = 2.2; // CSS px sideways shift at full shimmer
 export const DIAL_LO = 6; // the dial's hours
 export const DIAL_HI = 23;
 export const MAX_PINS = 3;
-export const NEAR_MARK = 22; // CSS px: the lens centre counts as "on" a mark
+export const NEAR_MARK = 22;
+export const SAME_K = 3; // K: pin differences below this are "about the same" (within the model's uncertainty) // CSS px: the lens centre counts as "on" a mark
 export const MARK_H = { hot: 15, cool: 15, slow: 22 }; // hours each mark is chosen at
 
 const PAPER = '#fbf7ee';
@@ -76,17 +77,25 @@ const val = (p) => (p && typeof p === 'object' ? p.value : p);
  */
 export function insight(kind, c) {
   const pct = (x) => `${Math.round(x * 100)}%`;
+  const glare = c.glass > 50 ? ' It also gets sunlight reflected off the glass towers.' : '';
   if (kind === 'hot') {
     const dark = c.alpha != null && c.alpha < 0.25;
-    return `${c.sunlit ? 'In full sun' : 'Hot even out of the sun'}${dark ? ` and dark: it reflects only ${pct(c.alpha)} of the sunlight` : ''}, so it heats far above the air.`;
+    return `${c.sunlit ? 'In full sun' : 'Hot even out of direct sun'}${dark ? ` and dark: it reflects only ${pct(c.alpha)} of the sunlight` : ''}.${glare}`;
   }
   if (kind === 'cool') {
     if (c.wet) return 'Wet or green: much of the sun\'s heat goes into evaporating water, not into warming the surface.';
-    if (!c.sunlit) return 'In shade at 15:00: without direct sun it stays close to the air temperature.';
+    if (!c.sunlit) return `In shade: no direct sun, so it stays only ${Math.max(0, Math.round(c.dAir))}° above the air.`;
     return `It reflects ${pct(c.alpha ?? 0)} of the sunlight, so it absorbs less of it.`;
   }
-  if (c.svf < 0.6) return `Only ${pct(c.svf)} open sky above it: the heat stored by day cannot radiate away at night.`;
+  if (c.svf < 0.6) return `Only ${pct(c.svf)} open sky above it: much of its night-time radiation hits the walls around it instead of the sky, so the day's heat leaves slowly.`;
   return 'It stores the day\'s heat in its mass and gives it back slowly after sunset.';
+}
+
+/** A mark's note, said for the mark's own hour: "At 15:00 the hottest surface here (69 °C, +34° over the air). ..." */
+export function markNote(m) {
+  const what = { hot: 'the hottest surface here', cool: 'the coolest surface here', slow: 'the surface furthest above the air' }[m.kind];
+  const at = `${String(m.hour).padStart(2, '0')}:00`;
+  return `At ${at} ${what} (${Math.round(m.ts)} °C, ${airLine(m.dAir)}). ${m.text}`;
 }
 
 /**
@@ -105,7 +114,7 @@ export function findMarks(world, thermal, scene, mats, ok = () => true) {
   };
   const sep = 25 / world.cell;
   const marks = [];
-  const far = (i) => marks.every((m) => Math.hypot((m.i % n) - (i % n), Math.floor(m.i / n) - Math.floor(i / n)) >= sep);
+  const far = (i) => marks.every((m) => Math.hypot((m.i % n) - (i % n), Math.floor(m.i / n) - Math.floor(i / n)) >= (m.kind === 'hot' && marks.length === 2 ? 60 / world.cell : sep));
   const pickBest = (score) => {
     let best = -1;
     let bs = -Infinity;
@@ -136,6 +145,8 @@ export function findMarks(world, thermal, scene, mats, ok = () => true) {
       wet: !!((val(m.ef) ?? 0) >= 0.15 || m.tree || mat.id === 'water' || mat.id === 'grass' || mat.id === 'canopy'),
       sunlit: thermal.sunlit(i, hh) > 0.5,
       svf: world.svf[i],
+      dAir: thermal.ts(i, hh) - thermal.air(hh),
+      glass: thermal.shortwave ? thermal.shortwave(i, hh).glass : 0,
     };
     marks.push({
       kind,
@@ -159,7 +170,7 @@ export const MARK_LABEL = { hot: 'hottest at 15:00', cool: 'coolest at 15:00', s
 export function compareLine(now, pin) {
   const d = now - pin.ts;
   const k = Math.round(Math.abs(d));
-  if (k === 0) return `same as pin ${pin.n} (${pin.name})`;
+  if (Math.abs(d) < SAME_K) return `about the same as pin ${pin.n} (${pin.name})`;
   return `${k}° ${d < 0 ? 'cooler' : 'hotter'} than pin ${pin.n} (${pin.name})`;
 }
 
@@ -188,6 +199,7 @@ function dialSvg(R) {
   }).join('');
   const W = 2 * c;
   return `<svg class="lp-dial" viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" aria-hidden="true">
+    <circle cx="${c}" cy="${c}" r="${R + 12}" fill="#f6efdf" fill-opacity=".88"/>
     <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${INK}" stroke-width="1"/>
     <circle cx="${c}" cy="${c}" r="${R - 9}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width=".6"/>
     <g stroke="${INK}" stroke-width=".9" stroke-linecap="round">${ticks}</g>
@@ -243,12 +255,12 @@ export function loupeApp(env) {
     `<div id="lpLens" aria-hidden="true"><canvas id="lpCv"></canvas><div id="lpScale"><span id="lpScLo"></span><b id="lpScBar"></b><span id="lpScHi"></span></div></div>
     <div id="lpFrame" aria-hidden="true"></div>
     <div id="lpCard" role="status" aria-live="polite"><i class="tack"></i><i class="tack b"></i>
-      <div id="lpTitle" class="t"></div><div id="lpTemp" class="v"></div><div id="lpCmp" class="c"></div><div id="lpWhy" class="w"></div>
+      <div id="lpTitle" class="t"></div><div id="lpTemp" class="v"></div><div id="lpAir" class="a"></div><div id="lpCmp" class="c"></div><div id="lpWhy" class="w"></div>
       <div class="acts"><button type="button" id="lpPin">pin</button><button type="button" id="lpMore">details</button></div></div>
     <div id="lpPins"></div><div id="lpMarks"></div>
     <div id="lpDialBox"><div id="lpDialSvg"></div><div id="lpClock" class="hand"></div>
       <div class="lp-sub">drag or flick the sun<br>heat-wave day</div></div>
-    <div id="lpHelp" class="hand">move the lens · click to pin · three faint dots: hottest, coolest, slowest to cool</div>`,
+    <div id="lpHelp" class="hand">surface temperatures, not the air · move the lens · click to pin · find the three dots: hottest, coolest, slowest to cool</div>`,
   );
   const lensEl = $('lpLens');
   const cv = $('lpCv');
@@ -272,7 +284,7 @@ export function loupeApp(env) {
     return `rgb(${c[0]},${c[1]},${c[2]}) ${(((d - lo) / (hi - lo)) * 100).toFixed(1)}%`;
   }).join(', ')})`;
   $('lpScLo').textContent = `${lo}°`;
-  $('lpScHi').textContent = `+${hi}° vs air`;
+  $('lpScHi').textContent = `+${hi}°+ over air`;
 
   let lastR = 0;
   const layout = () => {
@@ -345,10 +357,11 @@ export function loupeApp(env) {
     }
     card.classList.remove('off');
     $('lpTitle').textContent = rd.title;
-    $('lpTemp').textContent = `${fmt0(rd.ts)} °C · ${airLine(rd.dAir)}`;
+    $('lpTemp').textContent = `${fmt0(rd.ts)} °C surface · ${airLine(rd.dAir)}`;
+    $('lpAir').textContent = `air ${fmt0(rd.ts - rd.dAir)} °C at ${hhmm(S.hour)}`;
     const last = L.pins[L.pins.length - 1];
     $('lpCmp').textContent = last ? compareLine(rd.ts, last) : '';
-    $('lpWhy').textContent = L.mark ? `${MARK_LABEL[L.mark.kind]}: ${L.mark.text}` : '';
+    $('lpWhy').textContent = L.mark ? markNote(L.mark) : '';
     $('lpPin').disabled = false;
     // beside the lens, flipped to the left near the right edge
     const w = card.offsetWidth || 230;
